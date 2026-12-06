@@ -1,0 +1,7 @@
+[
+  {
+    "src": "example.jpg",
+    "alt": ["Describe who is in the photograph", "תארו מי מופיע בתצלום"],
+    "caption": ["Place, about the year, and who is shown.", "המקום, בערך השנה, ומי מופיע."]
+  }
+]
