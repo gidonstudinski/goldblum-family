@@ -45,7 +45,7 @@ Hebrew pages are right to left (`dir="rtl"`, `lang="he"`). The **English / עב�
 Reader-facing sentences are pairs. The first string is English and the second is Hebrew:
 
 ```tsx
-["Born 23 Oct 1923 in Lipno, Poland.", "נולד ב־23 באוקטובר 1923 בליפנו, פולין."]
+["Born 23 Sep 1923 in Lipno, Poland.", "נולד ב־23 בספטמבר 1923 בליפנו, פולין."]
 ```
 
 Change both halves in the same edit, in `src/page.tsx`. Archive titles and record numbers stay as the archive writes them. Only the sentence around them is translated.
