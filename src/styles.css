@@ -428,3 +428,6 @@ tr:last-child td { border-bottom: 0; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+.colophon .version { margin-top: 6px; }
+.colophon .version a { color: inherit; }

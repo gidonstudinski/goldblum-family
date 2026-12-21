@@ -127,6 +127,7 @@ const specs = [
   ["sources", "life", "about", "docs", "sources/docs"],
   ["sources", "life", "about", "differ", "sources/differ"],
   ["sources", "life", "about", "todo", "sources/todo"],
+  ["sources", "life", "about", "versions", "sources/versions"],
 ];
 
 const titles = {
