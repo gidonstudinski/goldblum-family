@@ -13,7 +13,7 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, "assets"), { recursive: true });
 mkdirSync(join(root, "src/generated"), { recursive: true });
 
-const processed = spawnSync("python3", [join(root, "scripts/process_media.py"), root, dist, base], {
+const processed = spawnSync(process.execPath, [join(root, "scripts/process_media.mjs"), root, dist, base], {
   encoding: "utf8",
 });
 if (processed.status !== 0) {
