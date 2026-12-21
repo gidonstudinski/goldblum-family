@@ -7,7 +7,7 @@ import config from "../site.config.json" with { type: "json" };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
-const base = config.base.replace(/\/$/, "");
+const base = (process.env.SITE_BASE ?? config.base).replace(/\/$/, "");
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, "assets"), { recursive: true });

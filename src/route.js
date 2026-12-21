@@ -1,16 +1,14 @@
 import config from "../site.config.json" with { type: "json" };
 
-export const DEFAULT_BASE = config.base.replace(/\/$/, "");
+const envBase = typeof process !== "undefined" && process.env ? process.env.SITE_BASE : undefined;
+export const DEFAULT_BASE = (envBase ?? config.base).replace(/\/$/, "");
 
 const TABS = ["home", "tzvi", "rachel", "tree", "timeline", "sources"];
 
 export function siteBase() {
   if (typeof document !== "undefined") {
     const meta = document.querySelector('meta[name="site-base"]');
-    if (meta) {
-      const value = (meta.getAttribute("content") || "").replace(/\/$/, "");
-      if (value) return value;
-    }
+    if (meta) return (meta.getAttribute("content") || "").replace(/\/$/, "");
   }
   return DEFAULT_BASE;
 }
