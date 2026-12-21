@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useId, useState, useRef, Fragment } from "react";
 import { createPortal } from "react-dom";
 import { MEDIA } from "./generated/media.js";
+import { buildPath } from "./route.js";
 
 export { Fragment, useState, useEffect, useRef };
 export const LangContext = createContext({ he: false });
@@ -53,6 +54,7 @@ export function Page({ title, summary, children }) {
       <main id="content">{children}</main>
       <footer className="colophon">
         <p>{he ? "משפחת גולדבלום. כל עובדה מובאת עם מקור ועם מידת הוודאות שלה." : "The Goldblum family. Each fact is given with its source and with how sure it is."}</p>
+        <p className="version"><a href={buildPath({ lang: he ? "he" : "en", tab: "sources", tz: "life", ra: "about", so: "versions" })}>{he ? "גרסה v3 · מה השתנה" : "Version v3 · what changed"}</a></p>
       </footer>
     </div>
   );

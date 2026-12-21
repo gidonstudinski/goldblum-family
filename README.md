@@ -27,6 +27,7 @@ The home page links to every section. English and Hebrew each have their own URL
 | Documents | `/en/sources/docs/` | `/he/sources/docs/` |
 | Where sources differ | `/en/sources/differ/` | `/he/sources/differ/` |
 | To do and questions | `/en/sources/todo/` | `/he/sources/todo/` |
+| Versions | `/en/sources/versions/` | `/he/sources/versions/` |
 
 The address above is the path after the site root. On GitHub Pages the full English home page is `https://gidonstudinski.github.io/goldblum-family/en/`.
 

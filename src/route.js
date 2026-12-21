@@ -35,7 +35,7 @@ export function parsePath(pathname) {
   const route = { lang, explicit, tab, tz: "life", ra: "about", so: "records" };
   if (tab === "tzvi" && ["life", "words", "family"].includes(sub)) route.tz = sub;
   if (tab === "rachel" && ["about", "family", "town"].includes(sub)) route.ra = sub;
-  if (tab === "sources" && ["records", "docs", "differ", "todo"].includes(sub)) route.so = sub;
+  if (tab === "sources" && ["records", "docs", "differ", "todo", "versions"].includes(sub)) route.so = sub;
   return route;
 }
 
