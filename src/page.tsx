@@ -6,7 +6,7 @@ import { DocumentSpread, HeroPortrait, MapLinks, PLACE_LINKS, RouteMap } from ".
 import { parsePath, buildPath, routeTitle } from "./route.js";
 
 type B = [string, string];
-const C = { goldblum: "#A8642A", hershkorn: "#C9925A", guterman: "#3F7A8C", gutermanLight: "#6FA3B3", next: "#C9A227", survived: "#2F7D4F", murdered: "#8E3B46", unknown: "#8C8577", confirmed: "#4B3F8F", probable: "#7C6FC0", memoir: "#A0527F", possible: "#9A93B8", pending: "#8C8577", context: "#6E8B74", ghetto: "#B8873A", israel: "#3E6E9E", family: "#3D8B7A" };
+const C = { goldblum: "#365f8a", hershkorn: "#4d7399", guterman: "#2f6478", gutermanLight: "#4d7f90", next: "#3d6d94", survived: "#1f6b45", murdered: "#8E3B46", unknown: "#4b5b6e", confirmed: "#365f8a", probable: "#4d7399", memoir: "#3d6d94", possible: "#5d7388", pending: "#4b5b6e", context: "#3d6f86", ghetto: "#365f8a", israel: "#2f5f86", family: "#2f6478" };
 type Ev = "confirmed" | "probable" | "memoir" | "possible" | "pending" | "context" | "family";
 const EV_COL: Record<Ev, string> = { confirmed: C.confirmed, probable: C.probable, memoir: C.memoir, possible: C.possible, pending: C.pending, context: C.context, family: C.family };
 const EV_LABEL: Record<Ev, B> = { confirmed: ["Confirmed", "מאומת"], probable: ["Probable", "סביר"], memoir: ["Per memoir or testimony", "לפי הזיכרונות או העדות"], possible: ["Possible", "אפשרי"], pending: ["Pending", "ממתין לבדיקה"], context: ["History", "רקע היסטורי"], family: ["Family account", "לפי המשפחה"] };
@@ -1657,7 +1657,7 @@ export default function App() {
               <Toggle label={x(["Show town history", "הצגת תולדות הערים"])} value={hist} onChange={(v: boolean) => setHist(v)} />
               <Button label={x(["Reset", "איפוס"])} icon="refresh" onClick={() => { setWho("all"); setPlace("all"); setHist(true); }} />
             </div>
-            <div style={{ ...t.font.caption, color: t.text.tertiary, marginTop: 10 }}>{he ? `מוצגים ${shown.length} מתוך ${EVENTS.length} אירועים. טבעת בורדו מסמנת מות בן משפחה.` : `Showing ${shown.length} of ${EVENTS.length} events. A burgundy ring marks a family member's death.`}</div>
+            <div style={{ ...t.font.caption, color: t.text.tertiary, marginTop: 10 }}>{he ? `מוצגים ${shown.length} מתוך ${EVENTS.length} אירועים.` : `Showing ${shown.length} of ${EVENTS.length} events.`}</div>
             <div dir={dir} style={{ marginTop: 16 }}>
               {shown.map((e, i) => {
                 const id = e.w[0] + e.ti[0];
