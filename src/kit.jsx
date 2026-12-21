@@ -89,7 +89,7 @@ export function SiteHeader({ he, lang, tab, tabs, onLang, onTab, hrefFor }) {
   );
 }
 
-export function Page({ title, summary, children, top }) {
+export function Page({ title, summary, children, top, hideMast }) {
   const { he } = useContext(LangContext);
   const bits = String(title).split(" · ").map((part) => part.trim()).filter(Boolean);
   const ordered = he ? [...bits].reverse() : bits;
@@ -97,7 +97,8 @@ export function Page({ title, summary, children, top }) {
     <div className="site">
       <a className="skip" href="#content">{he ? "דילוג לתוכן" : "Skip to content"}</a>
       {top}
-      <div className="page">
+      <div className={`page${hideMast ? " feature" : ""}`}>
+        {hideMast ? null : (
         <header className="mast">
           <p className="eyebrow">{he ? "היסטוריה משפחתית" : "A family history"}</p>
           <h1>
@@ -108,6 +109,7 @@ export function Page({ title, summary, children, top }) {
           </h1>
           {summary ? <p className="summary">{summary}</p> : null}
         </header>
+        )}
         <main id="content">{children}</main>
         <footer className="colophon">
           <p>{he ? "משפחת גולדבלום. כל עובדה מובאת עם מקור ועם מידת הוודאות שלה." : "The Goldblum family. Each fact is given with its source and with how sure it is."}</p>
