@@ -148,10 +148,18 @@ export function RouteMap({ he, selected, onSelect, story }) {
 
   useEffect(() => {
     let cancelled = false;
+    let observer = null;
+    const refresh = () => {
+      if (mapRef.current) mapRef.current.invalidateSize();
+    };
     (async () => {
       const leaflet = await import("leaflet");
       const L = leaflet.default || leaflet;
-      if (cancelled || !mapEl.current || mapRef.current) return;
+      if (cancelled || !mapEl.current) return;
+      if (mapEl.current._leaflet_id && mapRef.current) return;
+      if (mapEl.current._leaflet_id) {
+        try { mapEl.current._leaflet_id = undefined; } catch (e) { /* leftover id after a previous mount */ }
+      }
       leafletRef.current = L;
       const map = L.map(mapEl.current, { scrollWheelZoom: false, attributionControl: true });
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -161,10 +169,20 @@ export function RouteMap({ he, selected, onSelect, story }) {
       mapRef.current = map;
       layerRef.current = L.layerGroup().addTo(map);
       setFitTick((n) => n + 1);
-      window.setTimeout(() => map.invalidateSize(), 80);
+      refresh();
+      window.requestAnimationFrame(refresh);
+      window.setTimeout(refresh, 80);
+      window.setTimeout(refresh, 240);
+      window.addEventListener("resize", refresh);
+      if (typeof ResizeObserver !== "undefined") {
+        observer = new ResizeObserver(refresh);
+        observer.observe(mapEl.current);
+      }
     })();
     return () => {
       cancelled = true;
+      window.removeEventListener("resize", refresh);
+      if (observer) observer.disconnect();
       if (mapRef.current) {
         mapRef.current.remove();
         mapRef.current = null;
