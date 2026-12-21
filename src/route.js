@@ -54,7 +54,7 @@ export function routeTitle(route, he) {
     rachel: ["Rachel", "רחל"],
     tree: ["Family tree", "עץ המשפחה"],
     timeline: ["Timeline", "ציר הזמן"],
-    sources: ["Sources & questions", "מקורות ושאלות"],
+    sources: ["Documents & sources", "מסמכים ומקורות"],
   };
   const pair = names[route.tab] || names.home;
   const family = he ? "משפחת גולדבלום" : "The Goldblum family";

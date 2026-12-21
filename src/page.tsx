@@ -136,7 +136,7 @@ const TABS: { key: Tab; l: B; col: string }[] = [
   { key: "rachel", l: ["Rachel", "רחל"], col: C.guterman },
   { key: "tree", l: ["Family tree", "עץ המשפחה"], col: C.next },
   { key: "timeline", l: ["Timeline", "ציר הזמן"], col: C.ghetto },
-  { key: "sources", l: ["Sources & questions", "מקורות ושאלות"], col: C.confirmed },
+  { key: "sources", l: ["Documents & sources", "מסמכים ומקורות"], col: C.confirmed },
 ];
 
 const MEMORY: { n: B; r: B; f: B; side: "g" | "t"; possible?: boolean }[] = [
@@ -617,6 +617,45 @@ const STOP_DOCS: Record<string, string[]> = { auschwitz: ["list-auschwitz-b4954"
 const GAL_OPTS: [string, B][] = [["all", ["All", "הכול"]], ["tzvi", ["Tzvi", "צבי"]], ["goldblum", ["Goldblum family", "משפחת גולדבלום"]], ["rachel", ["Rachel", "רחל"]], ["guterman", ["Guterman family", "משפחת גוטרמן"]]];
 const galMatch = (d: Doc, g: string): boolean => g === "all" || (g === "tzvi" || g === "rachel" ? d.who.includes(g) : d.fam === g);
 
+type Era = "wartime" | "dp" | "later";
+type DocMeta = { date: B; place: B; person: B; era: Era; line: B; translation?: boolean };
+const DOC_META: Record<string, DocMeta> = {
+  "zag-t64864": { date: ["October 1940", "אוקטובר 1940"], place: ["Sosnowiec", "סוסנוביץ"], person: ["Rachel’s household", "משק הבית של רחל"], era: "wartime", line: ["Judenrat support request T64864 for Kalma Guterman, with the home at Modrzejowska 31 and the shoe shop at Modrzejowska 29.", "בקשת תמיכה ליודנראט T64864 לקלמה גוטרמן, עם הבית במוג'ז'יובסקה 31 וחנות הנעליים במוג'ז'יובסקה 29."], translation: true },
+  "zag-t64864-rev": { date: ["7 October 1940", "7 באוקטובר 1940"], place: ["Sosnowiec", "סוסנוביץ"], person: ["Rachel’s household", "משק הבית של רחל"], era: "wartime", line: ["The reverse names Malka Guterman and three minor children aged 12, 17 and 19.", "הגב מונה את מלכה גוטרמן ושלושה ילדים קטינים בני 12, 17 ו־19."], translation: true },
+  "zag-srodula-12": { date: ["February 1943", "פברואר 1943"], place: ["Sosnowiec", "סוסנוביץ"], person: ["Rachel and her family", "רחל ומשפחתה"], era: "wartime", line: ["Środula transfer list no. 12, rows 149–153, moves the household from Modrzejowska 31 to Stefana Okrzei 50.", "רשימת ההעברה לשרדולה מס' 12, שורות 149–153, מעבירה את משק הבית ממוג'ז'יובסקה 31 לסטפנה אוקז'יי 50."], translation: true },
+  "list-auschwitz-b4954": { date: ["26 January 1945", "26 בינואר 1945"], place: ["Auschwitz", "אושוויץ"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Printed list entry B-4954, Hersz Goldblum, born 23 September 1923 in Lipno, evacuated to Buchenwald.", "רישום ברשימה מודפסת, B-4954, Hersz Goldblum, יליד 23 בספטמבר 1923 בליפנו, פונה לבוכנוולד."] },
+  "bw-envelope": { date: ["1945", "1945"], place: ["Buchenwald", "בוכנוולד"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Cover of the Buchenwald file for Hersz Goldblum, prisoner no. 121133.", "עטיפת תיק בוכנוולד של Hersz Goldblum, אסיר מס' 121133."] },
+  "bw-property": { date: ["26 January 1945", "26 בינואר 1945"], place: ["Buchenwald", "בוכנוולד"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Property card signed Goldblum Hersz, admitted from Auschwitz.", "כרטיס חפצים בחתימת Goldblum Hersz, נקלט מאושוויץ."] },
+  "bw-mail": { date: ["1945", "1945"], place: ["Buchenwald", "בוכנוולד"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Mail-control card for prisoner 121133; the mail grids are blank.", "כרטיס פיקוח דואר לאסיר 121133; טבלאות הדואר ריקות."] },
+  "bw-work": { date: ["1945", "1945"], place: ["Buchenwald", "בוכנוולד"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Work card for prisoner 121133, occupation Schlosser.", "כרטיס עבודה לאסיר 121133, מקצוע Schlosser."] },
+  "goslar-women": { date: ["15 July 1946", "15 ביולי 1946"], place: ["Goslar", "גוסלר"], person: ["Rachel", "רחל"], era: "dp", line: ["Front of the Goslar committee list of registered women, with Rachela Guterman.", "חזית רשימת הנשים של הוועד בגוסלר, ובה רחלה גוטרמן."] },
+  "goslar-women-back": { date: ["15 July 1946", "15 ביולי 1946"], place: ["Goslar", "גוסלר"], person: ["Rachel", "רחל"], era: "dp", line: ["Reverse of the 15 July 1946 Goslar committee list.", "גב רשימת הוועד בגוסלר מ־15 ביולי 1946."] },
+  "goslar-p1": { date: ["1947", "1947"], place: ["Goslar", "גוסלר"], person: ["Tzvi and Rachel", "צבי ורחל"], era: "dp", line: ["Front of the Goslar list, page 1: Heniek and Rachela Goldblum, nos. 47–48.", "חזית רשימת גוסלר, עמוד 1: הניק ורחלה גולדבלום, מס' 47–48."] },
+  "goslar-p1-back": { date: ["1947", "1947"], place: ["Goslar", "גוסלר"], person: ["Tzvi and Rachel", "צבי ורחל"], era: "dp", line: ["Reverse of Goslar list page 1, with the 1950 ITS stamps.", "גב עמוד 1 של רשימת גוסלר, עם חותמות ITS מ־1950."] },
+  "goslar-p3": { date: ["After April 1947", "אחרי אפריל 1947"], place: ["Goslar", "גוסלר"], person: ["Tzvi, Rachel and Bela", "צבי, רחל ובלה"], era: "dp", line: ["Front of the retyped Goslar list: Heniek, Rachela and Bella-Malka.", "חזית רשימת גוסלר שהוקלדה מחדש: הניק, רחלה ובלה-מלכה."] },
+  "goslar-p3-back": { date: ["After April 1947", "אחרי אפריל 1947"], place: ["Goslar", "גוסלר"], person: ["Tzvi, Rachel and Bela", "צבי, רחל ובלה"], era: "dp", line: ["Reverse of Goslar list page 3.", "גב עמוד 3 של רשימת גוסלר."] },
+  "ajdc-card": { date: ["9 October 1947", "9 באוקטובר 1947"], place: ["Belsen camp", "מחנה בלזן"], person: ["Rachel", "רחל"], era: "dp", line: ["Joint Location Service card for Rachela Goldblum, address Gundenstraße 1, Goslar.", "כרטיס שירות האיתור של הג'וינט לרחלה גולדבלום, כתובת Gundenstraße 1, גוסלר."] },
+  "dp-rachela-front": { date: ["1949", "1949"], place: ["Bergen-Belsen (Hohne)", "ברגן-בלזן (הונה)"], person: ["Rachel", "רחל"], era: "dp", line: ["Front of Rachela Goldblum’s IRO card, no. 306844.", "חזית כרטיס ה־IRO של רחלה גולדבלום, מס' 306844."] },
+  "dp-rachela-back": { date: ["22 April 1949", "22 באפריל 1949"], place: ["Bergen-Belsen (Hohne)", "ברגן-בלזן (הונה)"], person: ["Rachel", "רחל"], era: "dp", line: ["Back of the IRO card: housewife, registered 22 April 1949.", "גב כרטיס ה־IRO: עקרת בית, נרשמה ב־22 באפריל 1949."] },
+  "pot-aron-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi for his father, with Beniamin and Nikha.", "דף עד שמילא צבי לאביו, עם בנימין וניחה."] },
+  "pot-dov-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi for his brother Dov David.", "דף עד שמילא צבי לאחיו דב דוד."] },
+  "pot-shoshana-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi for his sister Shoshana.", "דף עד שמילא צבי לאחותו שושנה."] },
+  "pot-yosef-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi for his brother Yosef.", "דף עד שמילא צבי לאחיו יוסף."] },
+  "pot-kalman-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Rachel", "רחל"], era: "later", line: ["Page of Testimony filed by Rachel for her father, with David and Karola.", "דף עד שמילאה רחל לאביה, עם דוד וקרולה."] },
+  "pot-malka-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Rachel", "רחל"], era: "later", line: ["Page of Testimony filed by Rachel for Malka Guterman.", "דף עד שמילאה רחל למלכה גוטרמן."] },
+  "pot-aharon-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his father.", "דף עד שמילא צבי בנתניה לאביו."] },
+  "pot-bela-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his mother.", "דף עד שמילא צבי בנתניה לאמו."] },
+  "pot-rakhel-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his sister Rakhel.", "דף עד שמילא צבי בנתניה לאחותו רחל."] },
+  "pot-yosef-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his brother Yosef.", "דף עד שמילא צבי בנתניה לאחיו יוסף."] },
+  "pot-beniamin-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his brother Beniamin.", "דף עד שמילא צבי בנתניה לאחיו בנימין."] },
+};
+const RACHEL_WARTIME = ["zag-t64864", "zag-t64864-rev", "zag-srodula-12"];
+const RACHEL_DP = ["goslar-women", "goslar-women-back", "goslar-p1", "goslar-p1-back", "goslar-p3", "goslar-p3-back", "ajdc-card", "dp-rachela-front", "dp-rachela-back"];
+const RACHEL_LATER = ["pot-kalman-1956", "pot-malka-1956"];
+const TZVI_WARTIME = ["list-auschwitz-b4954", "bw-envelope", "bw-property", "bw-mail", "bw-work"];
+const TZVI_DP = ["goslar-p1", "goslar-p1-back", "goslar-p3", "goslar-p3-back"];
+const TZVI_LATER = ["pot-aron-1956", "pot-dov-1956", "pot-shoshana-1956", "pot-yosef-1956", "pot-aharon-1999", "pot-bela-1999", "pot-rakhel-1999", "pot-yosef-1999", "pot-beniamin-1999"];
+
 const DIFFS: [B, B, B, B][] = [
   [["Tzvi's birth date", "תאריך הלידה של צבי"], ["23 Oct 1923 (Yad Vashem registration; catalogue entry for the 2006 interview)", "23 באוקטובר 1923 (רישום הניצולים ביד ושם; כרטיס הקטלוג של ראיון 2006)"], ["23 Sep 1923 (Tzvi's own words, Yad Vashem transcript; 1945 transport list, USHMM and JewishGen; Buchenwald cards; printed Auschwitz list; Pinkas HaNitzolim I; Sharit haPlatah)", "23 בספטמבר 1923 (דבריו של צבי, תמלול יד ושם; רשימת המשלוח מ־1945, USHMM ו־JewishGen; כרטיסי בוכנוולד; רשימת אושוויץ מודפסת; פנקס הניצולים א'; שארית הפליטה)"], ["23 September 1923 is confirmed by the family (Gidon, Dec 2026), and the page uses that date. The 26 Jan 1945 transport list agrees with the family's date. The Yad Vashem catalogue and the survivor registration give 23 October 1923.", "23 בספטמבר 1923 מאומת לפי המשפחה (גדעון, דצמבר 2026), והדף משתמש בתאריך זה. רשימת המשלוח מ־26 בינואר 1945 תואמת את תאריך המשפחה. קטלוג יד ושם ורישום הניצולים נותנים 23 באוקטובר 1923."]],
   [["A different Zwi Hirsch Goldblum", "צבי הירש גולדבלום אחר"], ["Tzvi: b. 23 Sep 1923 Lipno, father Aharon Eliahu", "צבי: יליד 23 בספטמבר 1923 בליפנו, אביו אהרן אליהו"], ["Arolsen card: Zwi Hirsch Goldblum, b. 23 Oct 1927 Piotrków, father Moses", "כרטיס בארולסן: Zwi Hirsch Goldblum, יליד 23 באוקטובר 1927 בפיוטרקוב, אביו Moses"], ["Same day of the month (23), but the month, year and father do not match.", "אותו יום בחודש (23), אבל החודש, השנה והאב אינם תואמים."]],
@@ -763,6 +802,8 @@ export default function App() {
   const [st, setSt] = useState<string>("all");
   const [zoom, setZoom] = useState<string>("");
   const [gal, setGal] = useState<string>("all");
+  const [libWho, setLibWho] = useState<string>("all");
+  const [libEra, setLibEra] = useState<string>("all");
   const [treeOpen, setTreeOpen] = useState<boolean>(false);
   const [portrait, setPortrait] = useState<boolean>(false);
   const [mapKey, setMapKey] = useState<string>("lipno");
@@ -815,6 +856,14 @@ export default function App() {
   const dir = he ? "rtl" : "ltr";
   const links = (ls: Lk[]) => ls.map((l) => ({ title: x(l.t), site: x(l.s), href: l.href }));
   const go = (k: Tab) => setTab(k);
+  const openLibrary = () => { setSo("docs"); setTab("sources"); };
+  const openTranslation = (id: string) => {
+    setFolio(id);
+    setSpreadPane("text");
+    setSo("docs");
+    setTab("sources");
+    window.setTimeout(() => document.getElementById("translation-spread")?.scrollIntoView({ block: "start" }), 80);
+  };
   const srcLine = (ls: Lk[]) => ls.length === 0 ? (
     <div style={{ ...t.font.caption, color: t.text.tertiary, marginTop: 8 }}>{x(["Source: family account (Gidon Studinski, 5 Dec 2026)", "מקור: לפי המשפחה (גדעון, 5 בדצמבר 2026)"])}</div>
   ) : (
@@ -969,29 +1018,54 @@ export default function App() {
     const ds = ids.map((i) => docOf(i)).filter((d): d is Doc => d !== undefined);
     if (ds.length === 0) return null;
     return (
-      <div dir={dir} style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${small ? 96 : 128}px, 1fr))`, gap: 10 }}>
+      <div className={small ? "doc-grid compact" : "doc-grid"} dir={dir}>
         {ds.map((d) => {
+          const meta = DOC_META[d.id];
           const col = famCol(d.fam);
           return (
-            <button key={d.id} className="doc-card" onClick={() => openDoc(d.id)} title={x(d.t)} aria-label={x(["Enlarge: ", "הגדלה: "]) + x(d.t)} style={{ display: "flex", flexDirection: "column", gap: 6, textAlign: "start", font: "inherit", cursor: "pointer", padding: 6, borderRadius: 12, border: `1px solid ${col}66`, borderTop: `3px solid ${col}`, background: col + "0D", color: t.text.primary, minWidth: 0, transition: t.motion.hover }}>
-              <Image src={d.src} alt={both(d.t)} ratio="4/5" fit="contain" />
-              <span style={{ ...t.font.caption, color: t.text.secondary }}>{x(d.short)}</span>
-              <span className="tap-hint">{x(["Enlarge scan", "הגדלת הסריקה"])}</span>
-            </button>
+            <article key={d.id} className="doc-card" style={{ borderTopColor: col }}>
+              <button type="button" className="doc-thumb" onClick={() => openDoc(d.id)} aria-label={x(["Enlarge: ", "הגדלה: "]) + x(d.t)}>
+                <Image src={d.src} alt={both(d.t)} ratio="4/5" fit="contain" />
+              </button>
+              {meta ? (
+                <div className="doc-tags">
+                  <span className="doc-badge">{x(meta.date)}</span>
+                  <span className="doc-badge quiet">{x(meta.place)}</span>
+                  <span className="doc-badge quiet">{x(meta.person)}</span>
+                </div>
+              ) : null}
+              <h3>{x(d.short)}</h3>
+              {meta ? <p>{x(meta.line)}</p> : <p>{x(d.t)}</p>}
+              <div className="doc-actions">
+                <button type="button" className="btn" onClick={() => openDoc(d.id)}>{x(["Enlarge scan", "הגדלת הסריקה"])}</button>
+                {meta?.translation ? <button type="button" className="btn primary" onClick={() => openTranslation(d.id)}>{x(["Read translation", "קריאת התרגום"])}</button> : null}
+              </div>
+            </article>
           );
         })}
       </div>
     );
   };
   const docStrip = (title: B, ids: string[]) => (ids.length === 0 ? null : (
-    <div dir={dir} style={{ display: "grid", gap: 8, marginTop: 4 }}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
-        <span style={{ ...t.font.body2, fontWeight: 600, color: t.text.primary }}>{x(title)}</span>
-        <span style={{ ...t.font.caption, color: t.text.tertiary }}>{x(["Select a scan to enlarge it", "בחרו סריקה כדי להגדיל אותה"])}</span>
+    <div dir={dir} className="doc-strip">
+      <div className="doc-strip-head">
+        <span>{x(title)}</span>
+        <span>{x(["Select a scan to enlarge it", "בחרו סריקה כדי להגדיל אותה"])}</span>
       </div>
       {thumbs(ids)}
     </div>
   ));
+  const browseDocs = (
+    <button type="button" className="btn primary" onClick={openLibrary}>{x(["Browse all documents", "לכל המסמכים"])} {arrow}</button>
+  );
+  const libraryDocs = DOCS.filter((d) => {
+    const meta = DOC_META[d.id];
+    if (libEra !== "all" && meta?.era !== libEra) return false;
+    if (libWho === "tzvi") return d.fam === "goldblum" || d.who.includes("tzvi");
+    if (libWho === "rachel") return d.who.includes("rachel") || RACHEL_WARTIME.includes(d.id) || RACHEL_LATER.includes(d.id);
+    if (libWho === "together") return d.who.includes("tzvi") && d.who.includes("rachel");
+    return true;
+  });
   const zd = zoom ? docOf(zoom) : undefined;
   const zi = zd ? DOCS.indexOf(zd) : -1;
   const letterTranslation = (
@@ -1120,6 +1194,7 @@ export default function App() {
                 <button type="button" className="btn primary" onClick={() => go("timeline")}>{x(["Follow the route", "למסלול"])}</button>
                 <button type="button" className="btn" onClick={() => go("tzvi")}>{x(["Tzvi's story", "סיפורו של צבי"])}</button>
                 <button type="button" className="btn" onClick={() => go("rachel")}>{x(["Rachel's story", "סיפורה של רחל"])}</button>
+                <button type="button" className="btn" onClick={openLibrary}>{x(["Browse all documents", "לכל המסמכים"])} {arrow}</button>
               </div>
             </div>
             <HeroPortrait he={he} onOpen={() => setPortrait(true)} />
@@ -1187,7 +1262,7 @@ export default function App() {
                 ["rachel", ["Her Guterman family in Sosnowiec, what is known and not yet known, and the town's wartime history.", "משפחת גוטרמן בסוסנוביץ, מה ידוע ומה עדיין לא, ותולדות העיר במלחמה."]],
                 ["tree", ["Both families in one interactive tree. Colour it by fate, evidence or branch; select anyone for their records.", "שתי המשפחות בעץ אינטראקטיבי אחד. צבעו לפי גורל, ראיות או ענף; בחרו אדם כדי לראות את הרישומים."]],
                 ["timeline", ["52 events from 1887 to 2007 and both wartime routes, filterable by person and place.", "52 אירועים מ־1887 עד 2007 ושני מסלולי המלחמה, עם סינון לפי אדם ומקום."]],
-                ["sources", ["Every record with filters, where the sources differ, what is still to open, and questions for the family.", "כל הרישומים עם מסננים, היכן המקורות חלוקים, מה עוד לפתוח ושאלות למשפחה."]],
+                ["sources", ["Every scan, with filters by person and era, plus where the sources differ and questions still open.", "כל סריקה, עם סינון לפי אדם ותקופה, וגם היכן המקורות חלוקים ושאלות שעדיין פתוחות."]],
               ] as [Tab, B][]).map(([k, txt]) => {
                 const tb = TABS.find((q) => q.key === k) || TABS[0];
                 return (
@@ -1267,7 +1342,10 @@ export default function App() {
                   [["Died", "נפטר"], ["12 or 13 Jan 2007, buried in Netanya, Shikun Vatikim cemetery (BillionGraves; probable)", "12 או 13 בינואר 2007, נקבר בנתניה, בית העלמין שיכון ותיקים (BillionGraves; סביר)"]],
                 ] as [B, B][]).map(([k, v]) => ({ label: x(k), value: x(v) }))} />
                 <MapLinks he={he} places={[...PLACE_LINKS.lipno, ...PLACE_LINKS.piotrkow, ...PLACE_LINKS.israel]} />
-                {docStrip(["His records", "הרישומים שלו"], docsFor("tzvi"))}
+                {docStrip(["Wartime records, 1945", "רישומים מימי המלחמה, 1945"], TZVI_WARTIME)}
+                {docStrip(["Post-war records in Goslar, 1947", "רישומים אחרי המלחמה בגוסלר, 1947"], TZVI_DP)}
+                {docStrip(["Pages of Testimony, 1950s and 1999", "דפי עד, שנות ה־50 ו־1999"], TZVI_LATER)}
+                <div style={{ marginTop: 12 }}>{browseDocs}</div>
               </Section>
               <Section heading={x(["Wartime route", "מסלול המלחמה"])} caption={x(["Select a stop to open its notes directly beneath it, or step through with the buttons.", "בחרו תחנה כדי לפתוח את הערותיה מיד מתחתיה, או עברו ביניהן בכפתורים."])}>
                 <div className="route-stack" dir={dir}>
@@ -1408,7 +1486,10 @@ export default function App() {
                   [["Aliyah", "עלייה"], ["19 Aug 1949 on the ship Anna Marie, with Tzvi and their daughter Bela (Israel immigrant lists)", "19 באוגוסט 1949 באונייה אנה מרי, עם צבי ובתם בלה (רשימות העולים לישראל)"]],
                   [["Children", "ילדים"], ["Bela (Bella-Malka), born 13 Apr 1947 in Goslar, and Avivit, born in Israel in 1956, Gidon's mother (family account)", "בלה (בלה-מלכה), שנולדה ב־13.4.1947 בגוסלר, ואביבית, שנולדה בישראל ב־1956, אמו של גדעון (לפי המשפחה)"]],
                 ] as [B, B][]).map(([k, v]) => ({ label: x(k), value: x(v) }))} />
-                {docStrip(["Her postwar records, 1946–49", "הרישומים שלה אחרי המלחמה, 1946–49"], docsFor("rachel"))}
+                {docStrip(["Wartime Sosnowiec records, 1940–1943", "מסמכי תקופת המלחמה בסוסנוביץ, 1940–1943"], RACHEL_WARTIME)}
+                {docStrip(["Post-war DP records, 1946–1949", "רישומים אחרי המלחמה, 1946–1949"], RACHEL_DP)}
+                {docStrip(["Pages she filed, 1950s", "דפים שמילאה, שנות ה־50"], RACHEL_LATER)}
+                <div style={{ marginTop: 12 }}>{browseDocs}</div>
               </Section>
               <Section heading={x(["What we know, and what we don't", "מה ידוע, ומה עדיין לא"])}>
                 <div dir={dir} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
@@ -1709,6 +1790,22 @@ export default function App() {
 
       {tab === "sources" ? (
         <Fragment>
+          <Section heading={x(["Document library", "ספריית המסמכים"])} caption={x(["Filter by person and by era. Each card opens the scan, and the 1940 letter and 1943 list also open their translations.", "סננו לפי אדם ולפי תקופה. כל כרטיס פותח את הסריקה, ולמכתב מ־1940 ולרשימה מ־1943 יש גם תרגום."])}>
+            <div className="doc-filters" dir={dir}>
+              <div className="doc-filter-row" role="group" aria-label={x(["Filter by person", "סינון לפי אדם"])}>
+                {([["all", ["All", "הכול"]], ["tzvi", ["Tzvi (Goldblum)", "צבי (גולדבלום)"]], ["rachel", ["Rachel (Guterman)", "רחל (גוטרמן)"]], ["together", ["Together (1946–49)", "יחד (1946–1949)"]]] as [string, B][]).map(([value, label]) => (
+                  <button key={value} type="button" className="btn" aria-pressed={libWho === value} onClick={() => setLibWho(value)}>{x(label)}</button>
+                ))}
+              </div>
+              <div className="doc-filter-row" role="group" aria-label={x(["Filter by era", "סינון לפי תקופה"])}>
+                {([["all", ["All eras", "כל התקופות"]], ["wartime", ["Pre-war & Wartime (1917–1945)", "לפני המלחמה ובמלחמה (1917–1945)"]], ["dp", ["Post-war DP Years (1946–1949)", "שנות העקורים אחרי המלחמה (1946–1949)"]], ["later", ["Memoirs & Later", "זיכרונות ומאוחר יותר"]]] as [string, B][]).map(([value, label]) => (
+                  <button key={value} type="button" className="btn" aria-pressed={libEra === value} onClick={() => setLibEra(value)}>{x(label)}</button>
+                ))}
+              </div>
+            </div>
+            <p className="doc-count" role="status">{he ? `מוצגים ${libraryDocs.length} מסמכים` : `Showing ${libraryDocs.length} documents`}</p>
+            {thumbs(libraryDocs.map((d) => d.id))}
+          </Section>
           {sub(so, setSo, [["records", ["Records", "רישומים"]], ["docs", ["Documents", "מסמכים"]], ["differ", ["Where sources differ", "היכן המקורות חלוקים"]], ["todo", ["To do & questions", "משימות ושאלות"]], ["versions", ["Versions", "גרסאות"]]])}
           {so === "records" ? (
             <Fragment>
@@ -1770,31 +1867,10 @@ export default function App() {
           {so === "docs" ? (
             <Fragment>
               <Section heading={x(["The 1940 letter and the 1943 list", "המכתב מ־1940 והרשימה מ־1943"])} caption={x(["Scan and translation sit side by side on a wide screen. On a phone, switch between Scan and Translation.", "במסך רחב הסריקה והתרגום זה לצד זה. בטלפון עוברים בין סריקה לתרגום."])}>
-                <DocumentSpread he={he} docs={spreadDocs} activeId={folio} onSelect={setFolio} onZoom={openDoc} translation={spreadTranslation} mobilePane={spreadPane} onPane={setSpreadPane} />
-                <MapLinks he={he} places={PLACE_LINKS.sosnowiec} />
-              </Section>
-              <Section heading={x(["Documents and scans", "מסמכים וסריקות"])} caption={x([`${DOCS.length} scans from Yad Vashem, the Arolsen Archives and Zagłębie Records. Select one to enlarge it.`, `${DOCS.length} סריקות מיד ושם, מארכיון ארולסן ומ־Zagłębie Records. בחרו סריקה כדי להגדיל אותה.`])}>
-                <Segmented options={GAL_OPTS.map((o) => ({ value: o[0], label: x(o[1]), count: DOCS.filter((d) => galMatch(d, o[0])).length }))} value={gal} onChange={(v: string) => setGal(v)} />
-                <div dir={dir} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 12 }}>
-                  {galDocs.map((d) => {
-                    const col = famCol(d.fam);
-                    return (
-                      <div key={d.id} className="doc-card" style={{ border: `1px solid ${col}66`, borderTop: `4px solid ${col}`, borderRadius: 14, padding: 10, background: col + "0D", display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
-                        <button type="button" onClick={() => openDoc(d.id)} aria-label={x(["Enlarge: ", "הגדלה: "]) + x(d.t)} style={{ font: "inherit", cursor: "pointer", padding: 0, border: "none", background: "transparent", display: "block", width: "100%", textAlign: "start", color: "inherit" }}>
-                          <Image src={d.src} alt={both(d.t)} ratio="4/5" fit="contain" />
-                          <span style={{ ...t.font.body2, fontWeight: 600, color: t.text.primary, display: "block", marginTop: 8 }}>{x(d.t)}</span>
-                          <span className="tap-hint">{x(["Enlarge scan", "הגדלת הסריקה"])}</span>
-                        </button>
-                        <span style={{ ...t.font.caption, color: t.text.secondary }}>{x(d.by)}</span>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                          <Pill col={col} label={x(FAM_L[d.fam])} />
-                          <Pill col={C.pending} label={x(d.kind)} hollow />
-                        </div>
-                        <a href={d.href} target="_blank" rel="noreferrer" style={{ ...t.font.caption, color: t.text.accent }}>{x(["Source: ", "מקור: "]) + x(d.lt)}</a>
-                      </div>
-                    );
-                  })}
+                <div id="translation-spread">
+                  <DocumentSpread he={he} docs={spreadDocs} activeId={folio} onSelect={setFolio} onZoom={openDoc} translation={spreadTranslation} mobilePane={spreadPane} onPane={setSpreadPane} />
                 </div>
+                <MapLinks he={he} places={PLACE_LINKS.sosnowiec} />
               </Section>
               <Section heading={x(["About these copies", "על העותקים"])}>
                 <BulletList items={([

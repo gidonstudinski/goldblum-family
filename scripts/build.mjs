@@ -136,7 +136,7 @@ const titles = {
   rachel: ["Rachel", "רחל"],
   tree: ["Family tree", "עץ המשפחה"],
   timeline: ["Timeline", "ציר הזמן"],
-  sources: ["Sources & questions", "מקורות ושאלות"],
+  sources: ["Documents & sources", "מסמכים ומקורות"],
 };
 
 for (const lang of ["en", "he"]) {
