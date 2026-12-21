@@ -2,7 +2,7 @@
 import { Page, Section, Text, Properties, BulletList, LinkCards, Table, Segmented, Select, Toggle, Button, Quote, Callout, Checklist, NumberedList, Fragment, Image, Lightbox, Sheet, SiteHeader, LangContext, useGrokTheme, useNarrow, useState, useEffect, useRef } from "./kit.jsx";
 import type { ReactNode } from "react";
 import { FamilyPhotos } from "./photos.jsx";
-import { DocumentSpread, HeroPortrait, RouteMap } from "./story.jsx";
+import { DocumentSpread, HeroPortrait, MapLinks, PLACE_LINKS, RouteMap } from "./story.jsx";
 import { parsePath, buildPath, routeTitle } from "./route.js";
 
 type B = [string, string];
@@ -766,7 +766,6 @@ export default function App() {
   const [treeOpen, setTreeOpen] = useState<boolean>(false);
   const [portrait, setPortrait] = useState<boolean>(false);
   const [mapKey, setMapKey] = useState<string>("lipno");
-  const [mapOpen, setMapOpen] = useState<boolean>(false);
   const [openEvent, setOpenEvent] = useState<string>("");
   const [folio, setFolio] = useState<string>("zag-t64864");
   const [spreadPane, setSpreadPane] = useState<string>("scan");
@@ -1099,6 +1098,7 @@ export default function App() {
         { label: x(["Evidence", "ראיות"]), value: <Badge he={he} ev={sp.ev} /> },
       ]} />
       <BulletList items={sp.facts.map((f) => x(f))} />
+      {sp.facts.some((f) => f[0].includes("Płocka")) ? <MapLinks he={he} places={[...PLACE_LINKS.lipno, ...PLACE_LINKS.plocka]} /> : null}
       {docStrip(["Documents", "מסמכים"], docsFor(sp.id))}
       {sp.recs.length ? <LinkCards links={links(sp.recs)} /> : null}
       {sp.tab ? <div><Button label={x(["Open their tab", "ללשונית שלהם"])} onClick={() => go(sp.tab || "home")} /></div> : null}
@@ -1142,9 +1142,8 @@ export default function App() {
             <blockquote>{x(QUOTES[0])}</blockquote>
             <cite>{x(["Tzvi Goldblum, Chapters of Horror, Sefer Lipno (1988)", "צבי גולדבלום, 'פרקי אימה', ספר ליפנו (1988)"])}</cite>
           </div>
-          <Section heading={x(["The route", "המסלול"])} caption={x(["Select a place on the map. Its story opens beside the map on a wide screen, and directly beneath it on a phone.", "בחרו מקום במפה. סיפורו נפתח ליד המפה במסך רחב, ומיד מתחתיה בטלפון."])}>
-            <RouteMap he={he} selected={mapKey} onSelect={(key: string) => { setMapKey(key); setMapOpen(true); }} story={mapStory} />
-            {narrow && mapOpen ? <Sheet closeLabel={x(["Close", "סגירה"])} onClose={() => setMapOpen(false)}>{mapStory}</Sheet> : null}
+          <Section heading={x(["The route", "המסלול"])} caption={x(["Choose a stop. The Google map moves to that place, and its story opens beside the map on a wide screen and directly beneath it on a phone.", "בחרו תחנה. מפת Google עוברת לאותו מקום, וסיפורו נפתח ליד המפה במסך רחב ומיד מתחתיה בטלפון."])}>
+            <RouteMap he={he} selected={mapKey} onSelect={(key: string) => setMapKey(key)} story={mapStory} />
           </Section>
           <Section heading={x(["Our grandparents", "סבא וסבתא"])}>
             <div dir={dir} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
@@ -1267,6 +1266,7 @@ export default function App() {
                   [["Work", "עבודה"], ["Bank Hapoalim, from clerk to head of the foreign-currency department (video, 2:35:29 to 2:37:00)", "בנק הפועלים, מפקיד ועד מנהל מחלקת מט״ח (סרטון, 2:35:29 עד 2:37:00)"]],
                   [["Died", "נפטר"], ["12 or 13 Jan 2007, buried in Netanya, Shikun Vatikim cemetery (BillionGraves; probable)", "12 או 13 בינואר 2007, נקבר בנתניה, בית העלמין שיכון ותיקים (BillionGraves; סביר)"]],
                 ] as [B, B][]).map(([k, v]) => ({ label: x(k), value: x(v) }))} />
+                <MapLinks he={he} places={[...PLACE_LINKS.lipno, ...PLACE_LINKS.piotrkow, ...PLACE_LINKS.israel]} />
                 {docStrip(["His records", "הרישומים שלו"], docsFor("tzvi"))}
               </Section>
               <Section heading={x(["Wartime route", "מסלול המלחמה"])} caption={x(["Select a stop to open its notes directly beneath it, or step through with the buttons.", "בחרו תחנה כדי לפתוח את הערותיה מיד מתחתיה, או עברו ביניהן בכפתורים."])}>
@@ -1438,6 +1438,7 @@ export default function App() {
                   [["Court notice, 1946", "הודעת בית משפט, 1946"], ["A JRI-Poland index entry points to a notice in Monitor Polski 143/5/1946 from the Sosnowiec District Court concerning a Ruchla Guterman. Such notices were often death-declaration proceedings. It may or may not concern Rachel or her family; the notice itself has not been read.", "אינדקס JRI-Poland מפנה להודעה ב־Monitor Polski 143/5/1946 מטעם בית המשפט המחוזי בסוסנוביץ בעניין Ruchla Guterman. הודעות כאלה עסקו לעתים קרובות בהליכי הכרזת מוות. ייתכן שהיא נוגעת לרחל או למשפחתה וייתכן שלא; ההודעה עצמה טרם נקראה."], "possible", ["Unverified lead", "כיוון לא מאומת"]],
                   [["Rysza Goldblum, Bergen-Belsen DP camp", "Rysza גולדבלום, מחנה העקורים ברגן-בלזן"], ["A 1945 Jewish Agency survivor list (6140516). The given name is close to Rakhel, but nothing else matches, and a different Goldblum family from Dąbrowa and Katowice is well documented at that camp.", "רשימת ניצולים של הסוכנות היהודית מ־1945 (6140516). השם הפרטי קרוב לרחל, אבל שום פרט אחר אינו תואם, ובמחנה מתועדת היטב משפחת גולדבלום אחרת מדומברובה ומקטוביץ."], "possible", ["Possible, weak", "אפשרי, חלש"]],
                 ] as [B, B, Ev, B | null][]).map(([a, b, ev, lab]) => [x(a), x(b), <Badge he={he} ev={ev} label={lab ? x(lab) : undefined} />])} />
+                <MapLinks he={he} places={PLACE_LINKS.goslar} />
                 <LinkCards links={links([AR_GOSW, AR_GOS3, AR_GOS1, AR_AJDC, AR_DP_L, VIDEO, MEM_EN, RYSZA, JRI_MON])} />
               </Section>
               <Section heading={x(["Looking for the camp and the 1949 aliyah", "מחפשים את המחנה ואת העלייה ב־1949"])} caption={x(["Research notes as of 5 Dec 2026. The Goslar records are findings; the rest are leads.", "הערות מחקר נכון ל־5 בדצמבר 2026. רישומי גוסלר הם ממצאים; השאר כיוונים."])}>
@@ -1488,6 +1489,7 @@ export default function App() {
                   <Badge he={he} ev="confirmed" label={x(["The household is confirmed by two wartime records", "משק הבית מאומת בשני רישומים מימי המלחמה"])} />
                 </div>
                 <Text>{x(["October 1940: a Judenrat support request (T64864) is addressed to Kalma Guterman at Modrzejowska 31 (Modrowgasse 31). It names his confiscated property as a shoe shop at Modrzejowska 29, which matches 'shoe merchant' on his Yad Vashem Page of Testimony. A note on the reverse, dated 7 October 1940, says that his household consists of his wife Malka Guterman and 3 minor children aged 12, 17 and 19. That Malka was Kalman’s wife supports her being Rachel’s mother, though it does not prove it.", "אוקטובר 1940: בקשת תמיכה ליודנראט (T64864) מופנית לקלמה גוטרמן ברחוב מוג'ז'יובסקה 31 (Modrowgasse 31). הרכוש שהוחרם ממנו מתואר כחנות נעליים ברחוב מוג'ז'יובסקה 29, מה שמתאים ל'סוחר נעליים' בדף העד שלו ביד ושם. בהערה בגב הטופס, מ־7 באוקטובר 1940, נכתב שבמשק ביתו גרים אשתו מלכה גוטרמן ושלושה ילדים קטינים בני 12, 17 ו־19. העובדה שמלכה הייתה אשתו של קלמן מחזקת את ההשערה שהייתה אמה של רחל, אך אינה מוכיחה אותה."])}</Text>
+                <MapLinks he={he} places={PLACE_LINKS.sosnowiec.filter((place) => place.query.includes("Modrzejowska"))} />
                 <div dir={dir} style={{ border: `1px solid ${t.border.default}`, borderRadius: 12, padding: "14px 16px", display: "grid", gap: 10 }}>
                   <div style={{ ...t.font.body1, fontWeight: 600, color: t.text.primary }}>{x(["Translation of the letter", "תרגום המכתב"])}</div>
                   <Text>{x(["The letter is in German. The translation below follows the front, folio 211, and the handwritten note on the reverse, folio 212. On the first scan, the left page is folio 210, a different applicant’s reverse; Kalma Guterman’s letter is the right page. On the second scan, the reverse of his letter is the left page; the right page is folio 213, a different applicant.", "המכתב כתוב בגרמנית. התרגום שלהלן עוקב אחר החזית, דף 211, ואחר ההערה בכתב יד בגב, דף 212. בסריקה הראשונה העמוד השמאלי הוא דף 210, גב הטופס של מבקש אחר; מכתבו של קלמה גוטרמן הוא העמוד הימני. בסריקה השנייה גב מכתבו הוא העמוד השמאלי; העמוד הימני הוא דף 213, מבקש אחר."])}</Text>
@@ -1501,6 +1503,7 @@ export default function App() {
                   <Text>{x(["Handwritten note on the reverse, 7 October 1940: “In the applicant’s household live his wife Malka Guterman (18 RM) and 3 minor children aged 12, 17, and 19 (6 RM). Housing allowance (8 RM).” Total: 32 RM a month.", "הערה בכתב יד בגב הדף, 7 באוקטובר 1940: ״במשק הבית של המבקש מתגוררים אשתו מלכה גוטרמן (18 רייכסמארק) ו־3 ילדים קטינים בגילאי 12, 17 ו־19 (6 רייכסמארק). קצבת דיור (8 רייכסמארק).״ סה״כ: 32 רייכסמארק לחודש."])}</Text>
                 </div>
                 <Text>{x(["February 1943: Środula ghetto transfer list no. 12 (moves of 25–28 Feb 1943, dated Sosnowitz, 18 March 1943), rows 149–153, lists all five together. They were moved from Modrzejowska 31 to Stefana Okrzei 50 (Zeilenweg 50) in the Środula ghetto. The surname is typed Gutterman, one of the spellings the family remembers.", "פברואר 1943: רשימת ההעברה מס' 12 לגטו שרדולה (העברות של 25–28 בפברואר 1943, מתוארכת סוסנוביץ, 18 במרץ 1943), שורות 149–153, מונה את חמשתם יחד. הם הועברו מרחוב מוג'ז'יובסקה 31 לרחוב סטפנה אוקז'יי 50 (Zeilenweg 50) בגטו שרדולה. שם המשפחה מוקלד Gutterman, אחד האיותים הזכורים במשפחה."])}</Text>
+                <MapLinks he={he} places={PLACE_LINKS.sosnowiec.filter((place) => place.query.includes("Modrzejowska 31") || place.query.includes("Okrzei"))} />
                 <Table columns={[x(["Row", "שורה"]), x(["Name as typed", "השם כפי שהוקלד"]), x(["Born", "נולד/ה"]), x(["Birthplace", "מקום לידה"])]} rows={[
                   ["149", <a href="https://zaglebie-records.pages.dev/sosnowiec/lists/?lang=en#/p/I-12:149" target="_blank" rel="noreferrer" style={{ color: t.text.accent }}>{x(["Kałma (Kalman) Gutterman, Israel", "קלמה (קלמן) גוטרמן, ישראל"])}</a>, x(["20 May 1895", "20 במאי 1895"]), x(["Będzin", "בנדין"])],
                   ["150", <a href="https://zaglebie-records.pages.dev/sosnowiec/lists/?lang=en#/p/I-12:150" target="_blank" rel="noreferrer" style={{ color: t.text.accent }}>{x(["Małka Gutterman, Sara", "מלכה גוטרמן, שרה"])}</a>, x(["17 March 1895", "17 במרץ 1895"]), x(["Będzin", "בנדין"])],
@@ -1518,6 +1521,7 @@ export default function App() {
                   ])}
                 </div>
                 <DocumentSpread he={he} docs={spreadDocs} activeId={folio} onSelect={setFolio} onZoom={openDoc} translation={spreadTranslation} mobilePane={spreadPane} onPane={setSpreadPane} />
+                <MapLinks he={he} places={PLACE_LINKS.sosnowiec} />
                 <LinkCards links={links([ZAG_REQ, ZAG_LIST])} />
                 {srcLine([ZAG_REQ, ZAG_LIST])}
               </Section>
@@ -1632,9 +1636,8 @@ export default function App() {
 
       {tab === "timeline" ? (
         <Fragment>
-          <Section heading={x(["Routes", "מסלולים"])} caption={x(["Select a place on the map, or a stop below, to filter the timeline. The place card opens beside the map.", "בחרו מקום במפה, או תחנה למטה, כדי לסנן את ציר הזמן. כרטיס המקום נפתח ליד המפה."])}>
-            <RouteMap he={he} selected={mapKey} onSelect={(key: string) => { setMapKey(key); setMapOpen(true); if (key !== "goslar") setPlace(key); }} story={mapStory} />
-            {narrow && mapOpen && tab === "timeline" ? <Sheet closeLabel={x(["Close", "סגירה"])} onClose={() => setMapOpen(false)}>{mapStory}</Sheet> : null}
+          <Section heading={x(["Routes", "מסלולים"])} caption={x(["Choose a stop to move the Google map and filter the timeline. The place card opens beside the map, and directly beneath it on a phone.", "בחרו תחנה כדי להזיז את מפת Google ולסנן את ציר הזמן. כרטיס המקום נפתח ליד המפה, ומיד מתחתיה בטלפון."])}>
+            <RouteMap he={he} selected={mapKey} onSelect={(key: string) => { setMapKey(key); if (key !== "goslar") setPlace(key); }} story={mapStory} />
             <div style={{ display: "grid", gap: 16, marginTop: 16 }}>
               {routeStrip(["Tzvi's path", "דרכו של צבי"], C.goldblum, ROUTE)}
               {routeStrip(["Rachel's path", "דרכה של רחל"], C.guterman, RACHEL_ROUTE)}
@@ -1681,6 +1684,9 @@ export default function App() {
                         {open ? (
                           <div className="inline-detail">
                             <p>{x(e.d)}</p>
+                            {e.ti[0] === "The Goldblums are registered in Goslar" ? <MapLinks he={he} places={PLACE_LINKS.goslar} /> : null}
+                            {e.ti[0] === "Tzvi builds a new life: Pardesiya, Netanya, Bank Hapoalim" ? <MapLinks he={he} places={PLACE_LINKS.israel} /> : null}
+                            {e.ti[0] === "Tzvi Goldblum dies in Israel" ? <MapLinks he={he} places={PLACE_LINKS.israel.filter((place) => place.query.includes("cemetery") || place.query.includes("Netanya, Israel"))} /> : null}
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
                               {e.who.map((w) => <span key={w} style={{ ...t.font.caption, padding: "1px 8px", borderRadius: 999, background: WHO_COL[w] + "26" }}>{x(WHO_L[w])}</span>)}
                               {e.pl.map((p) => <button key={p} type="button" className="place-chip btn" aria-pressed={place === p} onClick={() => setPlace(place === p ? "all" : p)}>{x(PL(p))} · {x(["filter", "סינון"])}</button>)}
@@ -1765,6 +1771,7 @@ export default function App() {
             <Fragment>
               <Section heading={x(["The 1940 letter and the 1943 list", "המכתב מ־1940 והרשימה מ־1943"])} caption={x(["Scan and translation sit side by side on a wide screen. On a phone, switch between Scan and Translation.", "במסך רחב הסריקה והתרגום זה לצד זה. בטלפון עוברים בין סריקה לתרגום."])}>
                 <DocumentSpread he={he} docs={spreadDocs} activeId={folio} onSelect={setFolio} onZoom={openDoc} translation={spreadTranslation} mobilePane={spreadPane} onPane={setSpreadPane} />
+                <MapLinks he={he} places={PLACE_LINKS.sosnowiec} />
               </Section>
               <Section heading={x(["Documents and scans", "מסמכים וסריקות"])} caption={x([`${DOCS.length} scans from Yad Vashem, the Arolsen Archives and Zagłębie Records. Select one to enlarge it.`, `${DOCS.length} סריקות מיד ושם, מארכיון ארולסן ומ־Zagłębie Records. בחרו סריקה כדי להגדיל אותה.`])}>
                 <Segmented options={GAL_OPTS.map((o) => ({ value: o[0], label: x(o[1]), count: DOCS.filter((d) => galMatch(d, o[0])).length }))} value={gal} onChange={(v: string) => setGal(v)} />

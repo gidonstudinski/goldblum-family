@@ -1,86 +1,169 @@
+import { useEffect, useRef, useState } from "react";
 import { Image, resolveMedia } from "./kit.jsx";
 
-const LON0 = 8;
-const LON1 = 36.2;
-const LAT0 = 31.2;
-const LAT1 = 55.2;
+export function mapsSearchUrl(query) {
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+}
 
-function project(lon, lat) {
-  const x = 36 + ((lon - LON0) / (LON1 - LON0)) * 728;
-  const y = 28 + ((LAT1 - lat) / (LAT1 - LAT0)) * 470;
-  return [x, y];
+export function streetViewUrl(lat, lng) {
+  return "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" + lat + "," + lng;
+}
+
+export function mapEmbedUrl(lat, lng, zoom, he) {
+  return "https://maps.google.com/maps?q=" + lat + "," + lng + "&z=" + zoom + "&output=embed&hl=" + (he ? "iw" : "en");
 }
 
 export const MAP_PLACES = [
-  { key: "lipno", lon: 19.18, lat: 52.84, n: 1, major: true, label: ["Lipno", "ליפנו"] },
-  { key: "piotrkow", lon: 19.70, lat: 51.41, n: 2, major: true, label: ["Piotrków Trybunalski", "פיוטרקוב טריבונלסקי"] },
-  { key: "sosnowiec", lon: 19.14, lat: 50.29, n: 3, major: true, label: ["Sosnowiec", "סוסנוביץ"] },
-  { key: "ostrowiec", lon: 21.39, lat: 50.93, n: 4, major: false, label: ["Ostrowiec", "אוסטרובייץ"] },
-  { key: "auschwitz", lon: 19.20, lat: 50.03, n: 5, major: false, label: ["Auschwitz", "אושוויץ"] },
-  { key: "buchenwald", lon: 11.25, lat: 51.02, n: 6, major: false, label: ["Buchenwald", "בוכנוולד"] },
-  { key: "nordhausen", lon: 10.79, lat: 51.50, n: 7, major: false, label: ["Nordhausen", "נורדהאוזן"] },
-  { key: "goslar", lon: 10.43, lat: 51.91, n: 8, major: true, label: ["Goslar", "גוסלר"] },
-  { key: "israel", lon: 34.85, lat: 32.30, n: 9, major: true, label: ["Israel", "ישראל"] },
+  { key: "lipno", lat: 52.8473901, lng: 19.1792654, zoom: 13, n: 1, query: "Lipno, Poland", label: ["Lipno", "ליפנו"] },
+  { key: "piotrkow", lat: 51.4082625, lng: 19.696167, zoom: 13, n: 2, query: "Piotrków Trybunalski, Poland", label: ["Piotrków Trybunalski", "פיוטרקוב טריבונלסקי"] },
+  { key: "sosnowiec", lat: 50.2758201, lng: 19.1307934, zoom: 14, n: 3, query: "Sosnowiec, Poland", label: ["Sosnowiec", "סוסנוביץ"] },
+  { key: "ostrowiec", lat: 50.9398768, lng: 21.38743, zoom: 13, n: 4, query: "Ostrowiec Świętokrzyski, Poland", label: ["Ostrowiec", "אוסטרובייץ"] },
+  { key: "auschwitz", lat: 50.0337052, lng: 19.254035, zoom: 15, n: 5, query: "Monowitz memorial, Oświęcim, Poland", label: ["Auschwitz", "אושוויץ"] },
+  { key: "buchenwald", lat: 51.0228042, lng: 11.2500954, zoom: 15, n: 6, query: "Buchenwald Memorial, Weimar, Germany", label: ["Buchenwald", "בוכנוולד"] },
+  { key: "nordhausen", lat: 51.5345387, lng: 10.7506811, zoom: 15, n: 7, query: "Mittelbau-Dora Memorial, Nordhausen, Germany", label: ["Nordhausen", "נורדהאוזן"] },
+  { key: "goslar", lat: 51.9087629, lng: 10.432211, zoom: 14, n: 8, query: "Goslar, Germany", label: ["Goslar", "גוסלר"] },
+  { key: "israel", lat: 32.8193237, lng: 35.0361763, zoom: 12, n: 9, query: "Haifa Port, Israel", label: ["Israel", "ישראל"] },
 ];
+
+export const ADDRESS_SPOTS = {
+  sosnowiec: [
+    { key: "mod31", lat: 50.2758201, lng: 19.1307934, zoom: 18, query: "Modrzejowska 31, Sosnowiec, Poland", label: ["Modrzejowska 31", "מוג'ז'יובסקה 31"] },
+    { key: "mod29", lat: 50.2759199, lng: 19.1305679, zoom: 18, query: "Modrzejowska 29, Sosnowiec, Poland", label: ["Modrzejowska 29", "מוג'ז'יובסקה 29"] },
+    { key: "okrzei50", lat: 50.2973411, lng: 19.1467749, zoom: 17, query: "Stefana Okrzei 50, Sosnowiec, Poland", label: ["Stefana Okrzei 50", "סטפנה אוקז'יי 50"] },
+  ],
+  goslar: [
+    { key: "gunden1", lat: 51.9087629, lng: 10.432211, zoom: 18, query: "Gundenstraße 1, Goslar, Germany", label: ["Gundenstraße 1", "Gundenstraße 1"] },
+    { key: "mauer3", lat: 51.9104988, lng: 10.4357854, zoom: 18, query: "Mauerstraße 3, Goslar, Germany", label: ["Mauerstraße 3", "Mauerstraße 3"] },
+    { key: "breite46", lat: 51.9092434, lng: 10.4366069, zoom: 18, query: "Breite Straße 46, Goslar, Germany", label: ["Breitestraße 46", "Breitestraße 46"] },
+  ],
+};
+
+export const PLACE_LINKS = {
+  lipno: [{ label: ["Lipno", "ליפנו"], query: "Lipno, Poland", lat: 52.8473901, lng: 19.1792654 }],
+  piotrkow: [{ label: ["Piotrków Trybunalski", "פיוטרקוב טריבונלסקי"], query: "Piotrków Trybunalski, Poland", lat: 51.4082625, lng: 19.696167 }],
+  sosnowiec: [
+    { label: ["Sosnowiec", "סוסנוביץ"], query: "Sosnowiec, Poland", lat: 50.2712401, lng: 19.2155628 },
+    { label: ["Modrzejowska 31", "מוג'ז'יובסקה 31"], query: "Modrzejowska 31, Sosnowiec, Poland", lat: 50.2758201, lng: 19.1307934 },
+    { label: ["Modrzejowska 29", "מוג'ז'יובסקה 29"], query: "Modrzejowska 29, Sosnowiec, Poland", lat: 50.2759199, lng: 19.1305679 },
+    { label: ["Stefana Okrzei 50", "סטפנה אוקז'יי 50"], query: "Stefana Okrzei 50, Sosnowiec, Poland", lat: 50.2973411, lng: 19.1467749 },
+  ],
+  ostrowiec: [{ label: ["Ostrowiec Świętokrzyski", "אוסטרובייץ"], query: "Ostrowiec Świętokrzyski, Poland", lat: 50.9398768, lng: 21.38743 }],
+  auschwitz: [{ label: ["Buna, Monowitz", "בונה, מונוביץ"], query: "Monowitz memorial, Oświęcim, Poland", lat: 50.0337052, lng: 19.254035 }],
+  buchenwald: [{ label: ["Buchenwald", "בוכנוולד"], query: "Buchenwald Memorial, Weimar, Germany", lat: 51.0228042, lng: 11.2500954 }],
+  nordhausen: [{ label: ["Mittelbau-Dora", "מיטלבאו-דורה"], query: "Mittelbau-Dora Memorial, Nordhausen, Germany", lat: 51.5345387, lng: 10.7506811 }],
+  goslar: [
+    { label: ["Goslar", "גוסלר"], query: "Goslar, Germany", lat: 51.9059936, lng: 10.4266284 },
+    { label: ["Gundenstraße 1", "Gundenstraße 1"], query: "Gundenstraße 1, Goslar, Germany", lat: 51.9087629, lng: 10.432211 },
+    { label: ["Mauerstraße 3", "Mauerstraße 3"], query: "Mauerstraße 3, Goslar, Germany", lat: 51.9104988, lng: 10.4357854 },
+    { label: ["Breitestraße 46", "Breitestraße 46"], query: "Breite Straße 46, Goslar, Germany", lat: 51.9092434, lng: 10.4366069 },
+  ],
+  israel: [
+    { label: ["Haifa port", "נמל חיפה"], query: "Haifa Port, Israel", lat: 32.8193237, lng: 35.0361763 },
+    { label: ["Beit Lid transit camp", "מחנה המעבר בית ליד"], query: "Beit Lid Immigration Camp, Israel", lat: 32.315699, lng: 34.910788 },
+    { label: ["Pardesiya", "פרדסיה"], query: "Pardesiya, Israel", lat: 32.3070353, lng: 34.9097723 },
+    { label: ["Netanya", "נתניה"], query: "Netanya, Israel", lat: 32.3286181, lng: 34.8566246 },
+    { label: ["Shikun Vatikim cemetery", "בית העלמין שיכון ותיקים"], query: "Shikun Vatikim cemetery, Netanya, Israel", lat: 32.2975186, lng: 34.8821721 },
+  ],
+  plocka: [{ label: ["Płocka Street, Lipno", "רחוב פלוצקה, ליפנו"], query: "Płocka Street, Lipno, Poland" }],
+};
 
 const TZVI_PATH = ["lipno", "piotrkow", "ostrowiec", "auschwitz", "buchenwald", "nordhausen", "goslar", "israel"];
 const RACHEL_PATH = ["sosnowiec", "goslar", "israel"];
 
-function pathD(keys) {
-  return keys.map((key, i) => {
-    const place = MAP_PLACES.find((p) => p.key === key);
-    const [x, y] = project(place.lon, place.lat);
-    return `${i === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`;
-  }).join(" ");
+export function MapLinks({ he, places }) {
+  if (!places || !places.length) return null;
+  return (
+    <div className="map-links">
+      {places.map((place) => (
+        <span className="map-link-group" key={place.query}>
+          <span className="map-link-name">{place.label[he ? 1 : 0]}</span>
+          <a className="map-pill" href={mapsSearchUrl(place.query)} target="_blank" rel="noopener noreferrer">{he ? "מפות Google" : "Google Maps"}</a>
+          {place.lat != null ? (
+            <a className="map-pill" href={streetViewUrl(place.lat, place.lng)} target="_blank" rel="noopener noreferrer">{he ? "תצוגת רחוב" : "Google Street View"}</a>
+          ) : null}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function RouteStrip({ he, title, keys, tone, selected, onSelect }) {
+  return (
+    <div className={"route-seq " + tone}>
+      <p className="route-seq-title">{title}</p>
+      <ol>
+        {keys.map((key) => {
+          const place = MAP_PLACES.find((p) => p.key === key);
+          return (
+            <li key={key}>
+              <button type="button" className="btn" aria-pressed={place.key === selected} onClick={() => onSelect(place.key)}>
+                {place.n}. {place.label[he ? 1 : 0]}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
 }
 
 export function RouteMap({ he, selected, onSelect, story }) {
   const active = MAP_PLACES.find((p) => p.key === selected) || MAP_PLACES[0];
+  const [spotKey, setSpotKey] = useState("");
+  const storyRef = useRef(null);
+  const seen = useRef(false);
+  const spots = ADDRESS_SPOTS[active.key] || [];
+  const spot = spots.find((item) => item.key === spotKey) || null;
+  const view = spot || active;
+  useEffect(() => { setSpotKey(""); }, [selected]);
+  useEffect(() => {
+    if (!seen.current) { seen.current = true; return; }
+    if (window.matchMedia("(max-width: 860px)").matches) storyRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [selected, spotKey]);
+  const title = (spot ? spot.label : active.label)[he ? 1 : 0];
   return (
-    <div className="map-stage">
-      <div className="map-frame" dir="ltr">
-        <svg className="route-map" viewBox="0 0 800 530" role="img" aria-label={he ? "מפת המסלול של המשפחה" : "Map of the family's route"}>
-          <rect width="800" height="530" fill="#e7dcc8" />
-          <path d="M48 86 C90 48, 150 42, 198 70 C230 52, 286 58, 318 86 C360 64, 430 78, 468 112 C520 96, 575 118, 612 150 L640 210 C612 246, 560 262, 528 292 C500 330, 470 372, 448 430 L392 456 C330 438, 276 414, 232 378 C176 372, 118 338, 86 286 C52 230, 36 156, 48 86 Z" fill="#f3ead8" stroke="#b7a48a" strokeWidth="1.4" />
-          <path d="M300 78 C338 70, 372 86, 392 118 C404 150, 392 176, 360 188 C328 176, 308 146, 300 78 Z" fill="#efe2cc" stroke="#c4b193" />
-          <path d="M214 168 C250 156, 292 164, 318 188 C300 214, 258 220, 226 204 Z" fill="#efe2cc" stroke="#c4b193" />
-          <path d="M448 430 C490 448, 530 470, 548 508 L590 500 C620 470, 648 430, 690 408 C730 396, 756 360, 768 318" fill="none" stroke="#c5d7db" strokeWidth="16" opacity="0.85" />
-          <path d="M70 118 C120 96, 176 104, 214 128" fill="none" stroke="#c5d7db" strokeWidth="12" opacity="0.8" />
-          <path d="M690 430 C704 448, 708 470, 700 492" fill="none" stroke="#b7a48a" strokeWidth="1.2" />
-          <text x="48" y="36" className="map-kicker">{he ? "מפה סכמטית · מיקום יחסי" : "Schematic map · relative positions"}</text>
-          <path d={pathD(RACHEL_PATH)} className="route-line rachel" />
-          <path d={pathD(TZVI_PATH)} className="route-line tzvi" />
-          {MAP_PLACES.map((place) => {
-            const [x, y] = project(place.lon, place.lat);
-            const on = place.key === active.key;
-            const label = place.label[he ? 1 : 0];
-            return (
-              <g key={place.key} className={`map-pin${on ? " on" : ""}${place.major ? " major" : ""}`}>
-                <circle cx={x} cy={y} r={on ? 13 : place.major ? 10 : 7} />
-                <text x={x} y={y + 4} textAnchor="middle">{place.n}</text>
-                <text x={x + (place.key === "israel" ? -8 : 14)} y={y - 12} textAnchor={place.key === "israel" ? "end" : "start"} className="map-label">{label}</text>
-                <rect x={x - 18} y={y - 18} width="36" height="36" fill="transparent" onClick={() => onSelect(place.key)} style={{ cursor: "pointer" }}>
-                  <title>{label}</title>
-                </rect>
-              </g>
-            );
-          })}
-        </svg>
-        <div className="map-legend">
-          <span><i className="swatch tzvi" />{he ? "דרכו של צבי" : "Tzvi's path"}</span>
-          <span><i className="swatch rachel" />{he ? "דרכה של רחל, ככל שהיא ידועה" : "Rachel's path, as far as it is known"}</span>
-        </div>
-        <div className="map-places">
-          {MAP_PLACES.map((place) => (
-            <button key={place.key} type="button" className="btn" aria-pressed={place.key === active.key} onClick={() => onSelect(place.key)}>
-              {place.n}. {place.label[he ? 1 : 0]}
+    <div className="map-block">
+      <div className="route-seqs">
+        <RouteStrip he={he} title={he ? "דרכו של צבי" : "Tzvi's path"} keys={TZVI_PATH} tone="tzvi" selected={active.key} onSelect={onSelect} />
+        <RouteStrip he={he} title={he ? "דרכה של רחל, ככל שהיא ידועה" : "Rachel's path, as far as it is known"} keys={RACHEL_PATH} tone="rachel" selected={active.key} onSelect={onSelect} />
+      </div>
+      <div className="map-places">
+        {MAP_PLACES.map((place) => (
+          <button key={place.key} type="button" className="btn" aria-pressed={place.key === active.key && !spot} onClick={() => onSelect(place.key)}>
+            {place.n}. {place.label[he ? 1 : 0]}
+          </button>
+        ))}
+      </div>
+      {spots.length ? (
+        <div className="map-places address-places">
+          {spots.map((item) => (
+            <button key={item.key} type="button" className="btn" aria-pressed={spotKey === item.key} onClick={() => setSpotKey(item.key)}>
+              {item.label[he ? 1 : 0]}
             </button>
           ))}
         </div>
+      ) : null}
+      <div className="map-stage">
+        <div className="map-frame">
+          <iframe
+            key={view.key || active.key}
+            className="map-embed"
+            title={he ? "מפת Google: " + title : "Google Map: " + title}
+            src={mapEmbedUrl(view.lat, view.lng, view.zoom, he)}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+          <div className="map-actions">
+            <a className="map-pill" href={mapsSearchUrl(view.query)} target="_blank" rel="noopener noreferrer">{he ? "פתיחה במפות Google" : "Open in Google Maps"}</a>
+            <a className="map-pill" href={streetViewUrl(view.lat, view.lng)} target="_blank" rel="noopener noreferrer">{he ? "תצוגת רחוב" : "Google Street View"}</a>
+          </div>
+        </div>
+        <aside className="map-story" aria-live="polite" ref={storyRef}>
+          {story}
+          <MapLinks he={he} places={spot ? [{ label: spot.label, query: spot.query, lat: spot.lat, lng: spot.lng }] : PLACE_LINKS[active.key]} />
+        </aside>
       </div>
-      <aside className="map-story" aria-live="polite">
-        {story}
-      </aside>
     </div>
   );
 }
