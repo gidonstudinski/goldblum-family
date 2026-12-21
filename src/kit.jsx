@@ -113,16 +113,16 @@ export function Page({ title, summary, children, top, hideMast }) {
         <main id="content">{children}</main>
         <footer className="colophon">
           <p>{he ? "משפחת גולדבלום. כל עובדה מובאת עם מקור ועם מידת הוודאות שלה." : "The Goldblum family. Each fact is given with its source and with how sure it is."}</p>
-          <p className="version"><a href={buildPath({ lang: he ? "he" : "en", tab: "sources", tz: "life", ra: "about", so: "versions" })}>{he ? "גרסה v4" : "Version v4"}</a></p>
+          <p className="version"><a href={buildPath({ lang: he ? "he" : "en", tab: "sources", tz: "life", ra: "about", so: "versions" })}>{he ? "גרסה v5" : "Version v5"}</a></p>
         </footer>
       </div>
     </div>
   );
 }
 
-export function Section({ heading, caption, children }) {
+export function Section({ heading, caption, children, id }) {
   return (
-    <section className="block">
+    <section className="block" id={id}>
       {heading ? <h2>{heading}</h2> : null}
       {caption ? <p className="caption">{caption}</p> : null}
       {children}
@@ -204,10 +204,17 @@ export function Segmented({ options = [], value, onChange }) {
   return (
     <div className="segmented" role="group">
       {options.map((option) => (
-        <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}>
-          {option.label}
-          {option.count != null ? <span className="count">{option.count}</span> : null}
-        </button>
+        option.href ? (
+          <a key={option.value} href={option.href} aria-current={value === option.value ? "page" : undefined} aria-pressed={value === option.value} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); onChange(option.value); }}>
+            {option.label}
+            {option.count != null ? <span className="count">{option.count}</span> : null}
+          </a>
+        ) : (
+          <button key={option.value} type="button" aria-pressed={value === option.value} onClick={() => onChange(option.value)}>
+            {option.label}
+            {option.count != null ? <span className="count">{option.count}</span> : null}
+          </button>
+        )
       ))}
     </div>
   );

@@ -37,14 +37,26 @@ export function parsePath(pathname) {
   return route;
 }
 
-export function buildPath(route) {
+export function buildPath(route, hash) {
   const base = siteBase();
   let path = `${base}/${route.lang}`;
   if (route.tab && route.tab !== "home") path += `/${route.tab}`;
   if (route.tab === "tzvi" && route.tz && route.tz !== "life") path += `/${route.tz}`;
   if (route.tab === "rachel" && route.ra && route.ra !== "about") path += `/${route.ra}`;
   if (route.tab === "sources" && route.so && route.so !== "records") path += `/${route.so}`;
-  return `${path}/`;
+  const id = String(hash || "").replace(/^#/, "");
+  return `${path}/` + (id ? `#${id}` : "");
+}
+
+export function currentHash() {
+  if (typeof window === "undefined") return "";
+  return decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
+}
+
+export function pathWithHash(pathname, hash) {
+  const path = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  const id = String(hash || "").replace(/^#/, "");
+  return path + (id ? `#${id}` : "");
 }
 
 export function routeTitle(route, he) {

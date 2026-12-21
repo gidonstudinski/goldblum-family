@@ -91,7 +91,9 @@ html[lang="he"] {
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 72px); }
+
+[id] { scroll-margin-top: calc(var(--header-h) + 72px); }
 
 body {
   margin: 0;
@@ -437,11 +439,11 @@ tr:last-child td { border-bottom: 0; }
 
 .segmented, .lightbox-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-.segmented button, .btn, .field select, .toggle {
+.segmented button, .segmented a, .btn, .field select, .toggle {
   border-radius: 999px;
 }
 
-.segmented button, .btn {
+.segmented button, .segmented a, .btn {
   cursor: pointer;
   padding: 7px 14px;
   min-height: 42px;
@@ -450,21 +452,33 @@ tr:last-child td { border-bottom: 0; }
   color: var(--text);
 }
 
-.segmented button[aria-pressed="true"], .btn.primary {
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.segmented a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.segmented button[aria-pressed="true"], .segmented a[aria-pressed="true"], .btn.primary {
   border-color: var(--accent);
   background: var(--accent);
   color: #f5f8fb;
   font-weight: 600;
 }
 
-.segmented button[aria-pressed="true"]:hover, .btn.primary:hover {
+.segmented button[aria-pressed="true"]:hover, .segmented a[aria-pressed="true"]:hover, .btn.primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
 }
 
 @media (prefers-color-scheme: dark) {
-  .segmented button[aria-pressed="true"], .btn.primary { color: #182638; }
-  .segmented button[aria-pressed="true"]:hover, .btn.primary:hover { color: #182638; }
+  .segmented button[aria-pressed="true"], .segmented a[aria-pressed="true"], .btn.primary { color: #182638; }
+  .segmented button[aria-pressed="true"]:hover, .segmented a[aria-pressed="true"]:hover, .btn.primary:hover { color: #182638; }
 }
 
 .btn.quiet { border-color: transparent; background: transparent; }
@@ -936,6 +950,7 @@ html[lang="he"] .hero-kicker { letter-spacing: 0.04em; text-transform: none; }
   color: inherit;
   cursor: pointer;
   min-height: 100%;
+  text-decoration: none;
 }
 
 .chapter-card:hover, .chapter-card[aria-current="true"] {
