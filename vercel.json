@@ -1,0 +1,4 @@
+{
+  "buildCommand": "SITE_BASE= npm run build",
+  "outputDirectory": "dist"
+}

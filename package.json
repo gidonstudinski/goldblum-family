@@ -7,6 +7,7 @@
     "preview": "node scripts/preview.mjs"
   },
   "dependencies": {
+    "leaflet": "^1.9.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
@@ -15,6 +16,7 @@
     "@fontsource/heebo": "^5.2.5",
     "@fontsource/literata": "^5.2.5",
     "@fontsource/source-sans-3": "^5.2.5",
-    "esbuild": "^0.24.2"
+    "esbuild": "^0.24.2",
+    "sharp": "^0.33.5"
   }
 }

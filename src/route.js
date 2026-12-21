@@ -1,16 +1,14 @@
 import config from "../site.config.json" with { type: "json" };
 
-export const DEFAULT_BASE = config.base.replace(/\/$/, "");
+const envBase = typeof process !== "undefined" && process.env ? process.env.SITE_BASE : undefined;
+export const DEFAULT_BASE = (envBase ?? config.base).replace(/\/$/, "");
 
-const TABS = ["home", "tzvi", "rachel", "tree", "timeline", "sources"];
+const TABS = ["home", "tzvi", "rachel", "tree", "timeline", "map", "sources"];
 
 export function siteBase() {
   if (typeof document !== "undefined") {
     const meta = document.querySelector('meta[name="site-base"]');
-    if (meta) {
-      const value = (meta.getAttribute("content") || "").replace(/\/$/, "");
-      if (value) return value;
-    }
+    if (meta) return (meta.getAttribute("content") || "").replace(/\/$/, "");
   }
   return DEFAULT_BASE;
 }
@@ -56,7 +54,8 @@ export function routeTitle(route, he) {
     rachel: ["Rachel", "רחל"],
     tree: ["Family tree", "עץ המשפחה"],
     timeline: ["Timeline", "ציר הזמן"],
-    sources: ["Sources & questions", "מקורות ושאלות"],
+    map: ["Map", "מפה"],
+    sources: ["Documents & sources", "מסמכים ומקורות"],
   };
   const pair = names[route.tab] || names.home;
   const family = he ? "משפחת גולדבלום" : "The Goldblum family";

@@ -72,6 +72,11 @@ export function FamilyPhotos() {
             next: he ? "הבא" : "Next",
             download: he ? "הורדת התצלום המקורי" : "Download the original photograph",
             dialog: he ? "תמונת משפחה" : "Family photograph",
+            zoomIn: he ? "הגדלה" : "Zoom in",
+            zoomOut: he ? "הקטנה" : "Zoom out",
+            zoomReset: he ? "איפוס הגודל" : "Reset zoom",
+            scan: he ? "תצלום" : "Photograph",
+            translation: he ? "כיתוב" : "Caption",
           }}
         />
       ) : null}

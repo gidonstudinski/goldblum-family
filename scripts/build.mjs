@@ -7,13 +7,13 @@ import config from "../site.config.json" with { type: "json" };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
-const base = config.base.replace(/\/$/, "");
+const base = (process.env.SITE_BASE ?? config.base).replace(/\/$/, "");
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(join(dist, "assets"), { recursive: true });
 mkdirSync(join(root, "src/generated"), { recursive: true });
 
-const processed = spawnSync("python3", [join(root, "scripts/process_media.py"), root, dist, base], {
+const processed = spawnSync(process.execPath, [join(root, "scripts/process_media.mjs"), root, dist, base], {
   encoding: "utf8",
 });
 if (processed.status !== 0) {
@@ -47,7 +47,7 @@ await esbuild.build({
   bundle: true,
   outfile: join(dist, "assets/site.css"),
   minify: true,
-  loader: { ".woff": "file", ".woff2": "file" },
+  loader: { ".woff": "file", ".woff2": "file", ".png": "file" },
   assetNames: "fonts/[name]-[hash]",
 });
 
@@ -123,6 +123,7 @@ const specs = [
   ["rachel", "life", "town", "records", "rachel/town"],
   ["tree", "life", "about", "records", "tree"],
   ["timeline", "life", "about", "records", "timeline"],
+  ["map", "life", "about", "records", "map"],
   ["sources", "life", "about", "records", "sources"],
   ["sources", "life", "about", "docs", "sources/docs"],
   ["sources", "life", "about", "differ", "sources/differ"],
@@ -136,7 +137,8 @@ const titles = {
   rachel: ["Rachel", "רחל"],
   tree: ["Family tree", "עץ המשפחה"],
   timeline: ["Timeline", "ציר הזמן"],
-  sources: ["Sources & questions", "מקורות ושאלות"],
+  map: ["Map", "מפה"],
+  sources: ["Documents & sources", "מסמכים ומקורות"],
 };
 
 for (const lang of ["en", "he"]) {

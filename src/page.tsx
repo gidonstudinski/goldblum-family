@@ -1,11 +1,12 @@
 // Reader-facing sentences are pairs: ["English", "עברית"]. Change both halves together.
-import { Page, Section, Text, Properties, BulletList, LinkCards, Table, Segmented, Select, Toggle, Button, Quote, Callout, Checklist, NumberedList, Fragment, Image, Lightbox, LangContext, useGrokTheme, useState, useEffect, useRef } from "./kit.jsx";
+import { Page, Section, Text, Properties, BulletList, LinkCards, Table, Segmented, Select, Toggle, Button, Quote, Callout, Checklist, NumberedList, Fragment, Image, Lightbox, Sheet, SiteHeader, LangContext, useGrokTheme, useNarrow, useState, useEffect, useRef } from "./kit.jsx";
 import type { ReactNode } from "react";
 import { FamilyPhotos } from "./photos.jsx";
+import { DocumentSpread, HeroPortrait, MapLinks, PLACE_LINKS, RouteMap } from "./story.jsx";
 import { parsePath, buildPath, routeTitle } from "./route.js";
 
 type B = [string, string];
-const C = { goldblum: "#A8642A", hershkorn: "#C9925A", guterman: "#3F7A8C", gutermanLight: "#6FA3B3", next: "#C9A227", survived: "#2F7D4F", murdered: "#8E3B46", unknown: "#8C8577", confirmed: "#4B3F8F", probable: "#7C6FC0", memoir: "#A0527F", possible: "#9A93B8", pending: "#8C8577", context: "#6E8B74", ghetto: "#B8873A", israel: "#3E6E9E", family: "#3D8B7A" };
+const C = { goldblum: "#365f8a", hershkorn: "#4d7399", guterman: "#2f6478", gutermanLight: "#4d7f90", next: "#3d6d94", survived: "#1f6b45", murdered: "#8E3B46", unknown: "#4b5b6e", confirmed: "#365f8a", probable: "#4d7399", memoir: "#3d6d94", possible: "#5d7388", pending: "#4b5b6e", context: "#3d6f86", ghetto: "#365f8a", israel: "#2f5f86", family: "#2f6478" };
 type Ev = "confirmed" | "probable" | "memoir" | "possible" | "pending" | "context" | "family";
 const EV_COL: Record<Ev, string> = { confirmed: C.confirmed, probable: C.probable, memoir: C.memoir, possible: C.possible, pending: C.pending, context: C.context, family: C.family };
 const EV_LABEL: Record<Ev, B> = { confirmed: ["Confirmed", "מאומת"], probable: ["Probable", "סביר"], memoir: ["Per memoir or testimony", "לפי הזיכרונות או העדות"], possible: ["Possible", "אפשרי"], pending: ["Pending", "ממתין לבדיקה"], context: ["History", "רקע היסטורי"], family: ["Family account", "לפי המשפחה"] };
@@ -128,14 +129,15 @@ const JG_VILNA = lk(["JDC Vilna refugee list, via JewishGen: Wólf Ber Goldblum,
 const JRI_MON = lk(["JRI-Poland index: Monitor Polski 143/5/1946, Sosnowiec District Court (Sąd Okręgowy w Sosnowcu) notice concerning Ruchla Guterman", "אינדקס JRI-Poland: Monitor Polski 143/5/1946, הודעת בית המשפט המחוזי בסוסנוביץ (Sąd Okręgowy w Sosnowcu) בעניין Ruchla Guterman"], SITE.jri, JRIDB, ["Monitor Polski 1946: Ruchla Guterman", "Monitor Polski 1946: Ruchla Guterman"]);
 const JRI_LIPNO = lk(["JRI-Poland: Lipno search for Goldblum and Hershkorn", "JRI-Poland: חיפוש גולדבלום והרשקורן בליפנו"], SITE.jri, JRIDB);
 
-type Tab = "home" | "tzvi" | "rachel" | "tree" | "timeline" | "sources";
+type Tab = "home" | "tzvi" | "rachel" | "tree" | "timeline" | "map" | "sources";
 const TABS: { key: Tab; l: B; col: string }[] = [
   { key: "home", l: ["Home", "בית"], col: C.goldblum },
   { key: "tzvi", l: ["Tzvi", "צבי"], col: C.goldblum },
   { key: "rachel", l: ["Rachel", "רחל"], col: C.guterman },
   { key: "tree", l: ["Family tree", "עץ המשפחה"], col: C.next },
   { key: "timeline", l: ["Timeline", "ציר הזמן"], col: C.ghetto },
-  { key: "sources", l: ["Sources & questions", "מקורות ושאלות"], col: C.confirmed },
+  { key: "map", l: ["Map", "מפה"], col: C.israel },
+  { key: "sources", l: ["Documents & sources", "מסמכים ומקורות"], col: C.confirmed },
 ];
 
 const MEMORY: { n: B; r: B; f: B; side: "g" | "t"; possible?: boolean }[] = [
@@ -616,6 +618,45 @@ const STOP_DOCS: Record<string, string[]> = { auschwitz: ["list-auschwitz-b4954"
 const GAL_OPTS: [string, B][] = [["all", ["All", "הכול"]], ["tzvi", ["Tzvi", "צבי"]], ["goldblum", ["Goldblum family", "משפחת גולדבלום"]], ["rachel", ["Rachel", "רחל"]], ["guterman", ["Guterman family", "משפחת גוטרמן"]]];
 const galMatch = (d: Doc, g: string): boolean => g === "all" || (g === "tzvi" || g === "rachel" ? d.who.includes(g) : d.fam === g);
 
+type Era = "wartime" | "dp" | "later";
+type DocMeta = { date: B; place: B; person: B; era: Era; line: B; translation?: boolean };
+const DOC_META: Record<string, DocMeta> = {
+  "zag-t64864": { date: ["October 1940", "אוקטובר 1940"], place: ["Sosnowiec", "סוסנוביץ"], person: ["Rachel’s household", "משק הבית של רחל"], era: "wartime", line: ["Judenrat support request T64864 for Kalma Guterman, with the home at Modrzejowska 31 and the shoe shop at Modrzejowska 29.", "בקשת תמיכה ליודנראט T64864 לקלמה גוטרמן, עם הבית במוג'ז'יובסקה 31 וחנות הנעליים במוג'ז'יובסקה 29."], translation: true },
+  "zag-t64864-rev": { date: ["7 October 1940", "7 באוקטובר 1940"], place: ["Sosnowiec", "סוסנוביץ"], person: ["Rachel’s household", "משק הבית של רחל"], era: "wartime", line: ["The reverse names Malka Guterman and three minor children aged 12, 17 and 19.", "הגב מונה את מלכה גוטרמן ושלושה ילדים קטינים בני 12, 17 ו־19."], translation: true },
+  "zag-srodula-12": { date: ["February 1943", "פברואר 1943"], place: ["Sosnowiec", "סוסנוביץ"], person: ["Rachel and her family", "רחל ומשפחתה"], era: "wartime", line: ["Środula transfer list no. 12, rows 149–153, moves the household from Modrzejowska 31 to Stefana Okrzei 50.", "רשימת ההעברה לשרדולה מס' 12, שורות 149–153, מעבירה את משק הבית ממוג'ז'יובסקה 31 לסטפנה אוקז'יי 50."], translation: true },
+  "list-auschwitz-b4954": { date: ["26 January 1945", "26 בינואר 1945"], place: ["Auschwitz", "אושוויץ"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Printed list entry B-4954, Hersz Goldblum, born 23 September 1923 in Lipno, evacuated to Buchenwald.", "רישום ברשימה מודפסת, B-4954, Hersz Goldblum, יליד 23 בספטמבר 1923 בליפנו, פונה לבוכנוולד."] },
+  "bw-envelope": { date: ["1945", "1945"], place: ["Buchenwald", "בוכנוולד"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Cover of the Buchenwald file for Hersz Goldblum, prisoner no. 121133.", "עטיפת תיק בוכנוולד של Hersz Goldblum, אסיר מס' 121133."] },
+  "bw-property": { date: ["26 January 1945", "26 בינואר 1945"], place: ["Buchenwald", "בוכנוולד"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Property card signed Goldblum Hersz, admitted from Auschwitz.", "כרטיס חפצים בחתימת Goldblum Hersz, נקלט מאושוויץ."] },
+  "bw-mail": { date: ["1945", "1945"], place: ["Buchenwald", "בוכנוולד"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Mail-control card for prisoner 121133; the mail grids are blank.", "כרטיס פיקוח דואר לאסיר 121133; טבלאות הדואר ריקות."] },
+  "bw-work": { date: ["1945", "1945"], place: ["Buchenwald", "בוכנוולד"], person: ["Tzvi", "צבי"], era: "wartime", line: ["Work card for prisoner 121133, occupation Schlosser.", "כרטיס עבודה לאסיר 121133, מקצוע Schlosser."] },
+  "goslar-women": { date: ["15 July 1946", "15 ביולי 1946"], place: ["Goslar", "גוסלר"], person: ["Rachel", "רחל"], era: "dp", line: ["Front of the Goslar committee list of registered women, with Rachela Guterman.", "חזית רשימת הנשים של הוועד בגוסלר, ובה רחלה גוטרמן."] },
+  "goslar-women-back": { date: ["15 July 1946", "15 ביולי 1946"], place: ["Goslar", "גוסלר"], person: ["Rachel", "רחל"], era: "dp", line: ["Reverse of the 15 July 1946 Goslar committee list.", "גב רשימת הוועד בגוסלר מ־15 ביולי 1946."] },
+  "goslar-p1": { date: ["1947", "1947"], place: ["Goslar", "גוסלר"], person: ["Tzvi and Rachel", "צבי ורחל"], era: "dp", line: ["Front of the Goslar list, page 1: Heniek and Rachela Goldblum, nos. 47–48.", "חזית רשימת גוסלר, עמוד 1: הניק ורחלה גולדבלום, מס' 47–48."] },
+  "goslar-p1-back": { date: ["1947", "1947"], place: ["Goslar", "גוסלר"], person: ["Tzvi and Rachel", "צבי ורחל"], era: "dp", line: ["Reverse of Goslar list page 1, with the 1950 ITS stamps.", "גב עמוד 1 של רשימת גוסלר, עם חותמות ITS מ־1950."] },
+  "goslar-p3": { date: ["After April 1947", "אחרי אפריל 1947"], place: ["Goslar", "גוסלר"], person: ["Tzvi, Rachel and Bela", "צבי, רחל ובלה"], era: "dp", line: ["Front of the retyped Goslar list: Heniek, Rachela and Bella-Malka.", "חזית רשימת גוסלר שהוקלדה מחדש: הניק, רחלה ובלה-מלכה."] },
+  "goslar-p3-back": { date: ["After April 1947", "אחרי אפריל 1947"], place: ["Goslar", "גוסלר"], person: ["Tzvi, Rachel and Bela", "צבי, רחל ובלה"], era: "dp", line: ["Reverse of Goslar list page 3.", "גב עמוד 3 של רשימת גוסלר."] },
+  "ajdc-card": { date: ["9 October 1947", "9 באוקטובר 1947"], place: ["Belsen camp", "מחנה בלזן"], person: ["Rachel", "רחל"], era: "dp", line: ["Joint Location Service card for Rachela Goldblum, address Gundenstraße 1, Goslar.", "כרטיס שירות האיתור של הג'וינט לרחלה גולדבלום, כתובת Gundenstraße 1, גוסלר."] },
+  "dp-rachela-front": { date: ["1949", "1949"], place: ["Bergen-Belsen (Hohne)", "ברגן-בלזן (הונה)"], person: ["Rachel", "רחל"], era: "dp", line: ["Front of Rachela Goldblum’s IRO card, no. 306844.", "חזית כרטיס ה־IRO של רחלה גולדבלום, מס' 306844."] },
+  "dp-rachela-back": { date: ["22 April 1949", "22 באפריל 1949"], place: ["Bergen-Belsen (Hohne)", "ברגן-בלזן (הונה)"], person: ["Rachel", "רחל"], era: "dp", line: ["Back of the IRO card: housewife, registered 22 April 1949.", "גב כרטיס ה־IRO: עקרת בית, נרשמה ב־22 באפריל 1949."] },
+  "pot-aron-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi for his father, with Beniamin and Nikha.", "דף עד שמילא צבי לאביו, עם בנימין וניחה."] },
+  "pot-dov-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi for his brother Dov David.", "דף עד שמילא צבי לאחיו דב דוד."] },
+  "pot-shoshana-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi for his sister Shoshana.", "דף עד שמילא צבי לאחותו שושנה."] },
+  "pot-yosef-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi for his brother Yosef.", "דף עד שמילא צבי לאחיו יוסף."] },
+  "pot-kalman-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Rachel", "רחל"], era: "later", line: ["Page of Testimony filed by Rachel for her father, with David and Karola.", "דף עד שמילאה רחל לאביה, עם דוד וקרולה."] },
+  "pot-malka-1956": { date: ["1950s", "שנות ה־50"], place: ["Israel", "ישראל"], person: ["Rachel", "רחל"], era: "later", line: ["Page of Testimony filed by Rachel for Malka Guterman.", "דף עד שמילאה רחל למלכה גוטרמן."] },
+  "pot-aharon-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his father.", "דף עד שמילא צבי בנתניה לאביו."] },
+  "pot-bela-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his mother.", "דף עד שמילא צבי בנתניה לאמו."] },
+  "pot-rakhel-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his sister Rakhel.", "דף עד שמילא צבי בנתניה לאחותו רחל."] },
+  "pot-yosef-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his brother Yosef.", "דף עד שמילא צבי בנתניה לאחיו יוסף."] },
+  "pot-beniamin-1999": { date: ["22 April 1999", "22 באפריל 1999"], place: ["Netanya", "נתניה"], person: ["Goldblum family", "משפחת גולדבלום"], era: "later", line: ["Page of Testimony filed by Tzvi in Netanya for his brother Beniamin.", "דף עד שמילא צבי בנתניה לאחיו בנימין."] },
+};
+const RACHEL_WARTIME = ["zag-t64864", "zag-t64864-rev", "zag-srodula-12"];
+const RACHEL_DP = ["goslar-women", "goslar-women-back", "goslar-p1", "goslar-p1-back", "goslar-p3", "goslar-p3-back", "ajdc-card", "dp-rachela-front", "dp-rachela-back"];
+const RACHEL_LATER = ["pot-kalman-1956", "pot-malka-1956"];
+const TZVI_WARTIME = ["list-auschwitz-b4954", "bw-envelope", "bw-property", "bw-mail", "bw-work"];
+const TZVI_DP = ["goslar-p1", "goslar-p1-back", "goslar-p3", "goslar-p3-back"];
+const TZVI_LATER = ["pot-aron-1956", "pot-dov-1956", "pot-shoshana-1956", "pot-yosef-1956", "pot-aharon-1999", "pot-bela-1999", "pot-rakhel-1999", "pot-yosef-1999", "pot-beniamin-1999"];
+
 const DIFFS: [B, B, B, B][] = [
   [["Tzvi's birth date", "תאריך הלידה של צבי"], ["23 Oct 1923 (Yad Vashem registration; catalogue entry for the 2006 interview)", "23 באוקטובר 1923 (רישום הניצולים ביד ושם; כרטיס הקטלוג של ראיון 2006)"], ["23 Sep 1923 (Tzvi's own words, Yad Vashem transcript; 1945 transport list, USHMM and JewishGen; Buchenwald cards; printed Auschwitz list; Pinkas HaNitzolim I; Sharit haPlatah)", "23 בספטמבר 1923 (דבריו של צבי, תמלול יד ושם; רשימת המשלוח מ־1945, USHMM ו־JewishGen; כרטיסי בוכנוולד; רשימת אושוויץ מודפסת; פנקס הניצולים א'; שארית הפליטה)"], ["23 September 1923 is confirmed by the family (Gidon, Dec 2026), and the page uses that date. The 26 Jan 1945 transport list agrees with the family's date. The Yad Vashem catalogue and the survivor registration give 23 October 1923.", "23 בספטמבר 1923 מאומת לפי המשפחה (גדעון, דצמבר 2026), והדף משתמש בתאריך זה. רשימת המשלוח מ־26 בינואר 1945 תואמת את תאריך המשפחה. קטלוג יד ושם ורישום הניצולים נותנים 23 באוקטובר 1923."]],
   [["A different Zwi Hirsch Goldblum", "צבי הירש גולדבלום אחר"], ["Tzvi: b. 23 Sep 1923 Lipno, father Aharon Eliahu", "צבי: יליד 23 בספטמבר 1923 בליפנו, אביו אהרן אליהו"], ["Arolsen card: Zwi Hirsch Goldblum, b. 23 Oct 1927 Piotrków, father Moses", "כרטיס בארולסן: Zwi Hirsch Goldblum, יליד 23 באוקטובר 1927 בפיוטרקוב, אביו Moses"], ["Same day of the month (23), but the month, year and father do not match.", "אותו יום בחודש (23), אבל החודש, השנה והאב אינם תואמים."]],
@@ -683,8 +724,14 @@ const TODO: { tx: B; done: boolean; m?: B }[] = [
 const ZAG_REQ = lk(["Judenrat support request T64864, Kalma Guterman, Modrzejowska 31, Oct 1940", "בקשת תמיכה ליודנראט T64864, קלמה גוטרמן, מוג'ז'יובסקה 31, אוקטובר 1940"], ["Zagłębie Records · Sosnowiec", "Zagłębie Records · סוסנוביץ"], "https://zaglebie-records.pages.dev/sosnowiec/requests/?lang=en#/d/T64864", ["Support request T64864", "בקשת תמיכה T64864"]);
 const ZAG_LIST = lk(["Środula transfer list no. 12, Feb 1943, rows 149–153", "רשימת ההעברה לשרדולה מס' 12, פברואר 1943, שורות 149–153"], ["Zagłębie Records · Sosnowiec", "Zagłębie Records · סוסנוביץ"], "https://zaglebie-records.pages.dev/sosnowiec/lists/?lang=en#/l/I-12", ["Transfer list no. 12", "רשימת העברה מס' 12"]);
 
-const SITE_VERSION = "v3";
+const SITE_VERSION = "v4";
 const VERSIONS: { v: string; date: B; pr: number; title: B; items: B[] }[] = [
+  { v: "v4", date: ["21 Dec 2026", "21 בדצמבר 2026"], pr: 4, title: ["Visual redesign and mobile/desktop UX overhaul", "עיצוב מחודש ושיפור השימוש בטלפון ובמחשב"], items: [
+    ["Bilingual visual-story redesign: the Deep Slate and Cool Stone palette, an editorial hero, a chapter guide, richer timeline cards with a wider English and Hebrew date column, a clearer family tree, and side-by-side scan and translation panels.", "עיצוב מחדש כסיפור חזותי דו־לשוני: פלטת צפחה עמוקה ואבן קרירה, פתיח עריכתי, מדריך פרקים, כרטיסי ציר זמן עשירים יותר עם עמודת תאריך רחבה יותר באנגלית ובעברית, עץ משפחה ברור יותר, ולוחות סריקה ותרגום זה לצד זה."],
+    ["Taps answer where they happen. Family-tree details open in a panel at the tap, wartime stops and town stages expand in place, timeline events expand where they are tapped, and archival scans open in a zoomable viewer.", "הקשות עונות במקום שבו הן נעשות. פרטי עץ המשפחה נפתחים בחלון ליד ההקשה, תחנות המלחמה ושלבי העיר נפתחים במקום, אירועי ציר הזמן נפתחים במקום ההקשה, וסריקות ארכיוניות נפתחות בתצוגה עם הגדלה."],
+    ["The route map opens with every station visible on OpenStreetMap. Tzvi’s route is numbered 1\u2060–\u20608 and Rachel’s route is numbered 1\u2060–\u20603; the shared stops Goslar and Israel are labeled 7·2 and 8·3. All / Tzvi / Rachel filters the map, Show all stations resets it, and towns and street addresses have Google Maps and Street View links.", "מפת המסלול נפתחת כשכל התחנות גלויות ב־OpenStreetMap. דרכו של צבי ממוספרת 1\u2060–\u20608 ודרכה של רחל ממוספרת 1\u2060–\u20603; התחנות המשותפות גוסלר וישראל מסומנות 7·2 ו־8·3. הסינון הכול / צבי / רחל מסנן את המפה, הצג את כל התחנות מאפס אותה, ולערים ולכתובות רחוב יש קישורים למפות Google ולתצוגת רחוב."],
+    ["A top-level Documents & sources / מסמכים ומקורות entry opens a filterable library of all 28 archival scans, by person and by era, with Enlarge scan and Read translation. Rachel’s and Tzvi’s pages group the scans by era: wartime records from 1940\u2060–\u20601943, and post-war records from 1946\u2060–\u20601949.", "פריט ניווט ראשי, Documents & sources / מסמכים ומקורות, פותח ספרייה של כל 28 הסריקות הארכיוניות, עם סינון לפי אדם ולפי תקופה, והגדלת סריקה וקריאת תרגום. בדפים של רחל ושל צבי הסריקות מקובצות לפי תקופה: רישומי המלחמה מ־1940\u2060–\u20601943, ורישומים אחרי המלחמה מ־1946\u2060–\u20601949."],
+  ] },
   { v: "v3", date: ["21 Dec 2026", "21 בדצמבר 2026"], pr: 3, title: ["Sosnowiec wartime records, 1940 letter translation, and a versions page", "רישומים מסוסנוביץ בזמן המלחמה, תרגום המכתב מ־1940, ודף גרסאות"], items: [
     ["New section ‘Wartime Sosnowiec records, 1940–1943’ under Rachel → Her family: the October 1940 Judenrat support request T64864 (home at Modrzejowska 31, Kalman’s shoe shop at Modrzejowska 29, his wife Malka and three minor children) and the February 1943 Środula ghetto transfer list no. 12 (all five moved to Stefana Okrzei 50), with a table of the five rows.", "מדור חדש ‘רישומים מסוסנוביץ בזמן המלחמה, 1940–1943’ תחת רחל ← משפחתה: בקשת התמיכה ליודנראט T64864 מאוקטובר 1940 (הבית במוג'ז'יובסקה 31, חנות הנעליים של קלמן במוג'ז'יובסקה 29, אשתו מלכה ושלושה ילדים קטינים) ורשימת ההעברה לגטו שרדולה מס' 12 מפברואר 1943 (חמשתם הועברו לסטפנה אוקז'יי 50), עם טבלה של חמש השורות."],
     ["Three scans added to Documents: the front of the 1940 support request (folio 211), its handwritten reverse (folio 212), and page 7 of the 1943 transfer list.", "שלוש סריקות נוספו למסמכים: חזית בקשת התמיכה מ־1940 (דף 211), הגב בכתב יד שלה (דף 212), ועמוד 7 של רשימת ההעברה מ־1943."],
@@ -735,6 +782,7 @@ function initialRoute() {
 
 export default function App() {
   const t = useGrokTheme();
+  const narrow = useNarrow();
   const boot = initialRoute();
   const [lang, setLang] = useState<string>(boot.lang);
   const he = lang === "he";
@@ -757,11 +805,15 @@ export default function App() {
   const [st, setSt] = useState<string>("all");
   const [zoom, setZoom] = useState<string>("");
   const [gal, setGal] = useState<string>("all");
-  const zoomRef = useRef<HTMLDivElement>(null);
+  const [libWho, setLibWho] = useState<string>("all");
+  const [libEra, setLibEra] = useState<string>("all");
+  const [treeOpen, setTreeOpen] = useState<boolean>(false);
+  const [portrait, setPortrait] = useState<boolean>(false);
+  const [mapKey, setMapKey] = useState<string>("");
+  const [openEvent, setOpenEvent] = useState<string>("");
+  const [folio, setFolio] = useState<string>("zag-t64864");
+  const [spreadPane, setSpreadPane] = useState<string>("scan");
   const lastY = useRef<number>(0);
-  useEffect(() => {
-    if (zoom && zoomRef.current) zoomRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [zoom]);
 
   useEffect(() => {
     const d = document.documentElement;
@@ -807,6 +859,14 @@ export default function App() {
   const dir = he ? "rtl" : "ltr";
   const links = (ls: Lk[]) => ls.map((l) => ({ title: x(l.t), site: x(l.s), href: l.href }));
   const go = (k: Tab) => setTab(k);
+  const openLibrary = () => { setSo("docs"); setTab("sources"); };
+  const openTranslation = (id: string) => {
+    setFolio(id);
+    setSpreadPane("text");
+    setSo("docs");
+    setTab("sources");
+    window.setTimeout(() => document.getElementById("translation-spread")?.scrollIntoView({ block: "start" }), 80);
+  };
   const srcLine = (ls: Lk[]) => ls.length === 0 ? (
     <div style={{ ...t.font.caption, color: t.text.tertiary, marginTop: 8 }}>{x(["Source: family account (Gidon Studinski, 5 Dec 2026)", "מקור: לפי המשפחה (גדעון, 5 בדצמבר 2026)"])}</div>
   ) : (
@@ -832,52 +892,58 @@ export default function App() {
     </span>
   );
 
-  const tabBar = (
-    <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-      {TABS.map((b) => {
-        const on = b.key === tab;
-        return (
-          <a key={b.key} href={buildPath({ lang, tab: b.key, tz, ra, so })} onClick={(e) => { e.preventDefault(); go(b.key); }} aria-current={on ? "page" : undefined} style={{ font: "inherit", ...t.font.label, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center", padding: "7px 15px", borderRadius: 999, color: t.text.primary, fontWeight: on ? 600 : 400, border: `${on ? 2 : 1}px solid ${on ? b.col : t.border.default}`, background: on ? b.col + "2E" : "transparent", transition: t.motion.hover }}>{x(b.l)}</a>
-        );
-      })}
-    </div>
+  const header = (
+    <SiteHeader
+      he={he}
+      lang={lang}
+      tab={tab}
+      tabs={TABS.map((b) => ({ key: b.key, label: x(b.l) }))}
+      onLang={(v: string) => setLang(v)}
+      onTab={(k: Tab) => go(k)}
+      hrefFor={(k: Tab) => buildPath({ lang, tab: k, tz, ra, so })}
+    />
   );
 
   // ---------- Family tree ----------
   const PP = (id: string): Person => PEOPLE.find((p) => p.id === id) || PEOPLE[0];
   const colorOf = (p: Person): string => (mode === "fate" ? FATE_COL[p.fate] : mode === "evidence" ? EV_COL[p.ev] : BR_COL[p.branch]);
   const sp = PP(sel);
-  const card = (id: string, compact?: boolean) => {
+  const choosePerson = (id: string) => {
+    setSel(id);
+    setTreeOpen(true);
+  };
+  const card = (id: string, group: string, compact?: boolean) => {
     const p = PP(id);
     const col = colorOf(p);
-    const on = sel === id;
+    const on = sel === id && treeOpen;
     const dashed = p.ev === "possible";
     const fc = FATE_COL[p.fate];
     const hollow = p.fate === "unknown" || p.fate === "family";
     return (
-      <button key={id} onClick={() => setSel(id)} aria-pressed={on} dir={dir}
+      <button key={id} className="person-card" onClick={() => choosePerson(id)} aria-pressed={on} aria-expanded={on} dir={dir}
         style={{ display: "flex", gap: 8, alignItems: "flex-start", textAlign: "start", cursor: "pointer", font: "inherit", color: t.text.primary, background: col + (on ? "38" : "16"), border: `${on ? 2 : 1}px ${dashed ? "dashed" : "solid"} ${on ? col : col + "99"}`, borderInlineStart: `5px solid ${col}`, borderRadius: 12, padding: compact ? "7px 10px" : "9px 12px", minWidth: 0, flex: compact ? "1 1 128px" : "1 1 170px", maxWidth: 250, boxShadow: on ? `0 0 0 3px ${col}33` : "none", transition: t.motion.hover }}>
         <span title={x(FATE_L[p.fate])} style={{ flex: "0 0 auto", width: 9, height: 9, borderRadius: 999, background: hollow ? "transparent" : fc, border: `2px solid ${fc}`, marginTop: 6 }} />
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           <span style={{ ...t.font.body2, fontWeight: 600 }}>{x(p.n)}</span>
           <span style={{ ...t.font.caption, color: t.text.secondary }}>{x(p.line)}</span>
+          <span className="hint">{x(["Details", "פרטים"])} <span className="chevron" aria-hidden="true">▾</span></span>
         </span>
       </button>
     );
   };
   const vline = <div style={{ width: 2, height: 16, background: t.border.strong, margin: "0 auto" }} />;
-  const row = (ids: string[], joiner?: B) => (
+  const row = (ids: string[], group: string, joiner?: B) => (
     <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", alignItems: "stretch" }}>
       {ids.map((id, i) => (
         <Fragment key={id}>
           {i > 0 && joiner ? <span style={{ alignSelf: "center", ...t.font.caption, color: t.text.tertiary }}>{x(joiner)}</span> : null}
-          {card(id)}
+          {card(id, group)}
         </Fragment>
       ))}
     </div>
   );
-  const kids = (ids: string[]) => (
-    <div dir={dir} style={{ borderTop: `2px solid ${t.border.strong}`, paddingTop: 12, display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>{ids.map((id) => card(id, true))}</div>
+  const kids = (ids: string[], group: string) => (
+    <div dir={dir} style={{ borderTop: `2px solid ${t.border.strong}`, paddingTop: 12, display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center" }}>{ids.map((id) => card(id, group, true))}</div>
   );
   const panel = (title: B, sub: B, col: string, body: ReactNode) => (
     <div dir={dir} style={{ border: `1px solid ${t.border.default}`, borderTop: `4px solid ${col}`, borderRadius: 16, padding: 16, background: col + "0D", display: "flex", flexDirection: "column" }}>
@@ -900,22 +966,28 @@ export default function App() {
   const routeStrip = (title: B, col: string, stops: { place: string; dates: B; col: string; phase: B }[]) => (
     <div dir={dir} style={{ border: `1px solid ${t.border.default}`, borderTop: `4px solid ${col}`, borderRadius: 16, padding: 16, background: col + "0D" }}>
       <div style={{ ...t.font.heading3, color: t.text.primary, marginBottom: 12 }}>{x(title)}</div>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "stretch" }}>
+      <div className="route-stack">
         {stops.map((s, i) => {
           const unknown = s.place === "unknown";
           const on = place === s.place;
           return (
-            <Fragment key={s.place + i}>
-              {i > 0 ? <span style={{ alignSelf: "center", color: t.text.tertiary, ...t.font.body2 }}>{arrow}</span> : null}
-              <button onClick={() => (unknown ? undefined : setPlace(on ? "all" : s.place))} disabled={unknown} aria-pressed={on}
-                style={{ display: "flex", flexDirection: "column", gap: 2, textAlign: "start", font: "inherit", cursor: unknown ? "default" : "pointer", padding: "8px 12px", borderRadius: 12, minWidth: 0, color: t.text.primary, border: `${on ? 2 : 1}px ${unknown ? "dashed" : "solid"} ${s.col}`, background: unknown ? "transparent" : s.col + (on ? "3A" : "1A"), boxShadow: on ? `0 0 0 3px ${s.col}33` : "none" }}>
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 6, ...t.font.body2, fontWeight: 600 }}>
-                  <span style={{ width: 9, height: 9, borderRadius: 999, background: unknown ? "transparent" : s.col, border: `2px solid ${s.col}` }} />
-                  {unknown ? x(["Wartime path", "הדרך במלחמה"]) : x(PL(s.place))}
+            <div key={s.place + i} className="route-stop" data-open={on ? "true" : "false"}>
+              <button className={unknown ? "static-card stop-toggle" : "place-chip stop-toggle"} onClick={() => (unknown ? undefined : setPlace(on ? "all" : s.place))} disabled={unknown} aria-pressed={on} aria-expanded={unknown ? undefined : on}
+                style={{ color: t.text.primary }}>
+                <span className="stop-index" style={{ background: unknown ? "transparent" : s.col, border: unknown ? `2px dashed ${s.col}` : "none", color: unknown ? t.text.primary : "#fff" }}>{i + 1}</span>
+                <span style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1, textAlign: "start" }}>
+                  <span style={{ ...t.font.body2, fontWeight: 600 }}>{unknown ? x(["Wartime path", "הדרך במלחמה"]) : x(PL(s.place))}</span>
+                  <span style={{ ...t.font.caption, color: t.text.secondary }}>{x(s.phase) + " · " + x(s.dates)}</span>
                 </span>
-                <span style={{ ...t.font.caption, color: t.text.secondary }}>{x(s.phase) + " · " + x(s.dates)}</span>
+                {unknown ? null : <span className="tap-hint">{on ? x(["Clear filter", "ביטול הסינון"]) : x(["Filter timeline", "סינון ציר הזמן"])} <span className="chevron" aria-hidden="true">▾</span></span>}
               </button>
-            </Fragment>
+              {on ? (
+                <div className="stop-body filter-status" role="status">
+                  <span>{he ? `מסונן לפי ${x(PL(s.place))}: ${shown.length} אירועים.` : `Filtered to ${x(PL(s.place))}: ${shown.length} events.`}</span>
+                  <Button label={x(["Clear place filter", "ביטול סינון המקום"])} onClick={() => setPlace("all")} />
+                </div>
+              ) : null}
+            </div>
           );
         })}
       </div>
@@ -949,30 +1021,74 @@ export default function App() {
     const ds = ids.map((i) => docOf(i)).filter((d): d is Doc => d !== undefined);
     if (ds.length === 0) return null;
     return (
-      <div dir={dir} style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${small ? 96 : 128}px, 1fr))`, gap: 10 }}>
+      <div className={small ? "doc-grid compact" : "doc-grid"} dir={dir}>
         {ds.map((d) => {
+          const meta = DOC_META[d.id];
           const col = famCol(d.fam);
           return (
-            <button key={d.id} onClick={() => openDoc(d.id)} title={x(d.t)} aria-label={x(["Enlarge: ", "הגדלה: "]) + x(d.t)} style={{ display: "flex", flexDirection: "column", gap: 6, textAlign: "start", font: "inherit", cursor: "pointer", padding: 6, borderRadius: 12, border: `1px solid ${col}66`, borderTop: `3px solid ${col}`, background: col + "0D", color: t.text.primary, minWidth: 0, transition: t.motion.hover }}>
-              <Image src={d.src} alt={both(d.t)} ratio="4/5" fit="contain" />
-              <span style={{ ...t.font.caption, color: t.text.secondary }}>{x(d.short)}</span>
-            </button>
+            <article key={d.id} className="doc-card" style={{ borderTopColor: col }}>
+              <button type="button" className="doc-thumb" onClick={() => openDoc(d.id)} aria-label={x(["Enlarge: ", "הגדלה: "]) + x(d.t)}>
+                <Image src={d.src} alt={both(d.t)} ratio="4/5" fit="contain" />
+              </button>
+              {meta ? (
+                <div className="doc-tags">
+                  <span className="doc-badge">{x(meta.date)}</span>
+                  <span className="doc-badge quiet">{x(meta.place)}</span>
+                  <span className="doc-badge quiet">{x(meta.person)}</span>
+                </div>
+              ) : null}
+              <h3>{x(d.short)}</h3>
+              {meta ? <p>{x(meta.line)}</p> : <p>{x(d.t)}</p>}
+              <div className="doc-actions">
+                <button type="button" className="btn" onClick={() => openDoc(d.id)}>{x(["Enlarge scan", "הגדלת הסריקה"])}</button>
+                {meta?.translation ? <button type="button" className="btn primary" onClick={() => openTranslation(d.id)}>{x(["Read translation", "קריאת התרגום"])}</button> : null}
+              </div>
+            </article>
           );
         })}
       </div>
     );
   };
   const docStrip = (title: B, ids: string[]) => (ids.length === 0 ? null : (
-    <div dir={dir} style={{ display: "grid", gap: 8, marginTop: 4 }}>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
-        <span style={{ ...t.font.body2, fontWeight: 600, color: t.text.primary }}>{x(title)}</span>
-        <span style={{ ...t.font.caption, color: t.text.tertiary }}>{x(["Select a scan to enlarge it", "בחרו סריקה כדי להגדיל אותה"])}</span>
+    <div dir={dir} className="doc-strip">
+      <div className="doc-strip-head">
+        <span>{x(title)}</span>
+        <span>{x(["Select a scan to enlarge it", "בחרו סריקה כדי להגדיל אותה"])}</span>
       </div>
       {thumbs(ids)}
     </div>
   ));
+  const browseDocs = (
+    <button type="button" className="btn primary" onClick={openLibrary}>{x(["Browse all documents", "לכל המסמכים"])} {arrow}</button>
+  );
+  const libraryDocs = DOCS.filter((d) => {
+    const meta = DOC_META[d.id];
+    if (libEra !== "all" && meta?.era !== libEra) return false;
+    if (libWho === "tzvi") return d.fam === "goldblum" || d.who.includes("tzvi");
+    if (libWho === "rachel") return d.who.includes("rachel") || RACHEL_WARTIME.includes(d.id) || RACHEL_LATER.includes(d.id);
+    if (libWho === "together") return d.who.includes("tzvi") && d.who.includes("rachel");
+    return true;
+  });
   const zd = zoom ? docOf(zoom) : undefined;
   const zi = zd ? DOCS.indexOf(zd) : -1;
+  const letterTranslation = (
+    <div>
+      <p className="prose">{x(["The letter is in German. The translation below follows the front, folio 211, and the handwritten note on the reverse, folio 212. On the first scan, the left page is folio 210, a different applicant’s reverse; Kalma Guterman’s letter is the right page. On the second scan, the reverse of his letter is the left page; the right page is folio 213, a different applicant.", "המכתב כתוב בגרמנית. התרגום שלהלן עוקב אחר החזית, דף 211, ואחר ההערה בכתב יד בגב, דף 212. בסריקה הראשונה העמוד השמאלי הוא דף 210, גב הטופס של מבקש אחר; מכתבו של קלמה גוטרמן הוא העמוד הימני. בסריקה השנייה גב מכתבו הוא העמוד השמאלי; העמוד הימני הוא דף 213, מבקש אחר."])}</p>
+      <p><strong>{x(["Front, folio 211", "חזית, דף 211"])}</strong></p>
+      <p className="prose">{x(["Head of the Councils of Elders of the Jewish Religious Communities in Eastern Upper Silesia. Sosnowitz, Marktstrasse 12. Sosnowitz, date of postmark.", "ראש מועצות הזקנים של הקהילות היהודיות בשלזיה העילית המזרחית. סוסנוביץ, מרקטשטראסה 12. סוסנוביץ, תאריך חותמת הדואר."])}</p>
+      <p className="prose">{x(["To: Treuhandstelle (Trusteeship Office) Sosnowitz.", "אל: לשכת הנאמנות (Treuhandstelle) סוסנוביץ."])}</p>
+      <p className="prose">{x(["Pursuant to the decree of the Main Trusteeship Office East (Haupttreuhandstelle Ost), Trusteeship Office Katowice, dated 20 August 1940, B.I.351-1, we request that from the property held by you in trusteeship belonging to Mr. Kalma Guterman, residing at Sosnowitz, Modrowgasse 31 (location of property: shoe shop, Sosnowitz, Modrowgasse 29), you kindly transfer as soon as possible, according to the breakdown below, a monthly sum of 32 RM (corrected in red from 36 RM), totaling 160 RM (corrected in red from 180 RM), as support for the months of May–September 1940, to our account no. 7236 at the Commerz- und Privatbank, Sosnowitz branch.", "על סמך צו לשכת הנאמנות הראשית מזרח (Haupttreuhandstelle Ost), לשכת הנאמנות קטוביץ, מיום 20 באוגוסט 1940, B.I.351-1, אנו מבקשים כי מתוך הרכוש המנוהל על ידכם בנאמנות, השייך למר קלמא גוטרמן, המתגורר בסוסנוביץ, מודרובגאסה 31 (מיקום הרכוש: חנות נעליים, סוסנוביץ, מודרובגאסה 29), תעבירו בהקדם האפשרי, על פי הפירוט מטה, סכום חודשי של 32 רייכסמארק (תוקן באדום מ־36 רייכסמארק), ובסך הכול 160 רייכסמארק (תוקן באדום מ־180 רייכסמארק), כתמיכה עבור החודשים מאי–ספטמבר 1940, לחשבוננו מס' 7236 בבנק Commerz- und Privatbank, סניף סוסנוביץ."])}</p>
+      <p className="prose">{x(["Signed: The Head of the Councils of Elders of the Jewish Religious Communities in Eastern Upper Silesia.", "חתום: ראש מועצות הזקנים של הקהילות היהודיות בשלזיה העילית המזרחית."])}</p>
+      <p className="prose">{x(["The breakdown lists the couple or head of household at 18 RM, the children at 6 RM, and a rent allowance of 8 RM. The monthly total is corrected in red from 36 RM to 32 RM.", "בפירוט רשומים הזוג או ראש משק הבית ב־18 רייכסמארק, הילדים ב־6 רייכסמארק, וקצבת שכר דירה של 8 רייכסמארק. הסכום החודשי תוקן באדום מ־36 ל־32 רייכסמארק."])}</p>
+      <p><strong>{x(["Reverse, folio 212", "גב, דף 212"])}</strong></p>
+      <p className="prose">{x(["Handwritten note on the reverse, 7 October 1940: “In the applicant’s household live his wife Malka Guterman (18 RM) and 3 minor children aged 12, 17, and 19 (6 RM). Housing allowance (8 RM).” Total: 32 RM a month.", "הערה בכתב יד בגב הדף, 7 באוקטובר 1940: ״במשק הבית של המבקש מתגוררים אשתו מלכה גוטרמן (18 רייכסמארק) ו־3 ילדים קטינים בגילאי 12, 17 ו־19 (6 רייכסמארק). קצבת דיור (8 רייכסמארק).״ סה״כ: 32 רייכסמארק לחודש."])}</p>
+    </div>
+  );
+  const listNote = (
+    <div>
+      <p className="prose">{x(["February 1943: Środula ghetto transfer list no. 12 (moves of 25–28 Feb 1943, dated Sosnowitz, 18 March 1943), rows 149–153, lists all five together. They were moved from Modrzejowska 31 to Stefana Okrzei 50 (Zeilenweg 50) in the Środula ghetto. The surname is typed Gutterman, one of the spellings the family remembers.", "פברואר 1943: רשימת ההעברה מס' 12 לגטו שרדולה (העברות של 25–28 בפברואר 1943, מתוארכת סוסנוביץ, 18 במרץ 1943), שורות 149–153, מונה את חמשתם יחד. הם הועברו מרחוב מוג'ז'יובסקה 31 לרחוב סטפנה אוקז'יי 50 (Zeilenweg 50) בגטו שרדולה. שם המשפחה מוקלד Gutterman, אחד האיותים הזכורים במשפחה."])}</p>
+    </div>
+  );
   const viewer = zd ? (
     <Lightbox
       title={x(zd.t)}
@@ -987,29 +1103,126 @@ export default function App() {
       onClose={closeDoc}
       onPrev={zi > 0 ? () => setZoom(DOCS[zi - 1].id) : undefined}
       onNext={zi < DOCS.length - 1 ? () => setZoom(DOCS[zi + 1].id) : undefined}
+      translation={zd.id === "zag-t64864" || zd.id === "zag-t64864-rev" ? letterTranslation : zd.id === "zag-srodula-12" ? listNote : undefined}
       labels={{
         close: x(["Close", "סגירה"]),
         prev: x(["Previous", "הקודם"]),
         next: x(["Next", "הבא"]),
         download: x(["Download the original scan", "הורדת הסריקה המקורית"]),
         dialog: x(["Document", "מסמך"]),
+        zoomIn: x(["Zoom in", "הגדלה"]),
+        zoomOut: x(["Zoom out", "הקטנה"]),
+        zoomReset: x(["Reset zoom", "איפוס הגודל"]),
+        scan: x(["Scan", "סריקה"]),
+        translation: x(["Translation", "תרגום"]),
+      }}
+    />
+  ) : portrait ? (
+    <Lightbox
+      title={x(["Tzvi Goldblum, from his Yad Vashem video testimony, 31 May 2006", "צבי גולדבלום, מתוך עדות הווידאו שלו ביד ושם, 31 במאי 2006"])}
+      kicker={x(["Portrait", "דיוקן"])}
+      caption={x(["Tzvi Goldblum, from his Yad Vashem video testimony, 31 May 2006", "צבי גולדבלום, מתוך עדות הווידאו שלו ביד ושם, 31 במאי 2006"])}
+      src="asset:tzvi-portrait.jpg"
+      alt={both(["Tzvi Goldblum, from his Yad Vashem video testimony, 31 May 2006", "צבי גולדבלום, מתוך עדות הווידאו שלו ביד ושם, 31 במאי 2006"])}
+      ratio="11/14"
+      onClose={() => setPortrait(false)}
+      labels={{
+        close: x(["Close", "סגירה"]),
+        prev: x(["Previous", "הקודם"]),
+        next: x(["Next", "הבא"]),
+        download: x(["Download the original scan", "הורדת הסריקה המקורית"]),
+        dialog: x(["Portrait", "דיוקן"]),
+        zoomIn: x(["Zoom in", "הגדלה"]),
+        zoomOut: x(["Zoom out", "הקטנה"]),
+        zoomReset: x(["Reset zoom", "איפוס הגודל"]),
       }}
     />
   ) : null;
   const galDocs = DOCS.filter((d) => galMatch(d, gal));
-
+  const mapCopy: Record<string, { dates: B; text: B; tab: Tab }> = {
+    lipno: { dates: ["1923–1939", "1923–1939"], text: ["Born on 23 September 1923 to Aharon Eliahu and Bela Malka Goldblum.", "נולד ב־23 בספטמבר 1923 לאהרן אליהו ולבלה מלכה גולדבלום."], tab: "tzvi" },
+    piotrkow: { dates: ["Late 1939–summer 1943", "סוף 1939 – קיץ 1943"], text: ["The family went to Piotrków, where his father's family lived, and lived in the ghetto with relatives.", "המשפחה עברה לפיוטרקוב, שם גרה משפחת אביו, וחיה בגטו עם קרובים."], tab: "tzvi" },
+    sosnowiec: { dates: ["Before the war–1943", "לפני המלחמה–1943"], text: ["Rachel's hometown. The 1940 Judenrat letter and the 1943 Środula list place her household there. Her own wartime path is not yet known.", "עיר הולדתה של רחל. מכתב היודנראט מ־1940 ורשימת שרדולה מ־1943 ממקמים שם את משק ביתה. דרכה שלה במלחמה עדיין אינה ידועה."], tab: "rachel" },
+    ostrowiec: { dates: ["Summer 1943–summer 1944", "קיץ 1943 – קיץ 1944"], text: ["Forced labour at the Goering railroad car factory.", "עבודת כפייה במפעל קרונות הרכבת של גרינג."], tab: "tzvi" },
+    auschwitz: { dates: ["Summer 1944–Jan 1945", "קיץ 1944 – ינואר 1945"], text: ["Forced labour at Buna.", "עבודת כפייה בבונה."], tab: "tzvi" },
+    buchenwald: { dates: ["Jan–Feb 1945", "ינואר–פברואר 1945"], text: ["Evacuated in January 1945, on foot and then in open wagons from Gleiwitz through Czechoslovakia.", "פונה בינואר 1945, ברגל ואחר כך בקרונות פתוחים מגלייביץ דרך צ'כוסלובקיה."], tab: "tzvi" },
+    nordhausen: { dates: ["Spring 1945–28 Apr 1945", "אביב 1945 – 28 באפריל 1945"], text: ["Liberated by the US Army; his registration and the video (2:19:00) give 28 April 1945, while US sources date the liberation of Dora and Nordhausen to 11 April.", "שוחרר בידי הצבא האמריקאי; ברישום שלו ובסרטון (2:19:00) מופיע 28 באפריל 1945, ואילו מקורות אמריקאיים מתארכים את שחרור דורה ונורדהאוזן ל־11 באפריל."], tab: "tzvi" },
+    goslar: { dates: ["1946–1947", "1946–1947"], text: ["The family lived in Goslar, in the British zone of Germany. Bela (Bella-Malka) was born there on 13 April 1947.", "המשפחה גרה בגוסלר, באזור הבריטי בגרמניה. בלה (בלה-מלכה) נולדה שם ב־13 באפריל 1947."], tab: "rachel" },
+    israel: { dates: ["From 1949", "מ־1949"], text: ["Came to Israel in 1949 with his wife and daughter, who by the family account was Bela.", "עלה לישראל ב־1949 עם אשתו ובתו, שלפי המשפחה הייתה בלה."], tab: "timeline" },
+  };
+  const mapPlace = mapCopy[mapKey] || mapCopy.lipno;
+  const mapStory = mapKey ? (
+    <div>
+      <p className="kicker">{x(mapPlace.dates)}</p>
+      <h3>{mapKey === "goslar" ? x(["Goslar", "גוסלר"]) : x(PL(mapKey))}</h3>
+      <p>{x(mapPlace.text)}</p>
+      <button type="button" className="btn primary" onClick={() => go(mapPlace.tab)}>{x(["Open this chapter", "לפרק הזה"])}</button>
+    </div>
+  ) : null;
+  const spreadDocs = ["zag-t64864", "zag-t64864-rev", "zag-srodula-12"].map((id) => {
+    const doc = DOCS.find((d) => d.id === id)!;
+    return { id: doc.id, src: doc.src, title: x(doc.t), short: x(doc.short), by: x(doc.by), caption: x(doc.cap) };
+  });
+  const spreadTranslation = folio === "zag-srodula-12" ? listNote : letterTranslation;
+  const personDetail = (
+    <div className="inline-detail" id="person-detail">
+      <h3>{x(sp.n)}</h3>
+      <Properties items={[
+        { label: x(["Relationship", "קרבה"]), value: x(sp.role) },
+        ...(sp.heb && !he ? [{ label: "Hebrew", value: <span dir="rtl" lang="he">{sp.n[1]}</span> }] : []),
+        { label: x(["Family branch", "ענף"]), value: x(BR_L[sp.branch]) },
+        { label: x(["Fate", "גורל"]), value: <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{fateDot(sp.fate)}{x(sp.ft)}</span> },
+        { label: x(["Evidence", "ראיות"]), value: <Badge he={he} ev={sp.ev} /> },
+      ]} />
+      <BulletList items={sp.facts.map((f) => x(f))} />
+      {sp.facts.some((f) => f[0].includes("Płocka")) ? <MapLinks he={he} places={[...PLACE_LINKS.lipno, ...PLACE_LINKS.plocka]} /> : null}
+      {docStrip(["Documents", "מסמכים"], docsFor(sp.id))}
+      {sp.recs.length ? <LinkCards links={links(sp.recs)} /> : null}
+      {sp.tab ? <div><Button label={x(["Open their tab", "ללשונית שלהם"])} onClick={() => go(sp.tab || "home")} /></div> : null}
+    </div>
+  );
   return (
     <LangContext.Provider value={{ he }}>
-    <Page title="The Goldblum family: Tzvi and Rachel · משפחת גולדבלום: צבי ורחל" summary={x(["Gidon's maternal grandparents, Holocaust survivors Tzvi Hirsh (Henek) Goldblum of Lipno and Rachel Goldblum, née Guterman, of Sosnowiec. Every fact links to its source and says how sure it is.", "סבו וסבתו של גדעון מצד אמו, ניצולי השואה צבי הירש (הנק) גולדבלום מליפנו ורחל גולדבלום לבית גוטרמן מסוסנוביץ. כל עובדה מקושרת למקור שלה ומציינת את מידת הוודאות."])} width="wide">
-      <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "flex-start", border: `1px solid ${C.goldblum}66`, borderRadius: 16, padding: "10px 14px", background: C.goldblum + "12" }}>
-        <span style={{ ...t.font.label, color: t.text.primary, fontWeight: 600 }}>Language · שפה</span>
-        <Segmented options={[{ value: "en", label: "English" }, { value: "he", label: "עברית" }]} value={lang} onChange={(v: string) => setLang(v)} />
-      </div>
-      {tabBar}
+    <Page title="The Goldblum family: Tzvi and Rachel · משפחת גולדבלום: צבי ורחל" hideMast={tab === "home"} summary={x(["Gidon's maternal grandparents, Holocaust survivors Tzvi Hirsh (Henek) Goldblum of Lipno and Rachel Goldblum, née Guterman, of Sosnowiec. Every fact links to its source and says how sure it is.", "סבו וסבתו של גדעון מצד אמו, ניצולי השואה צבי הירש (הנק) גולדבלום מליפנו ורחל גולדבלום לבית גוטרמן מסוסנוביץ. כל עובדה מקושרת למקור שלה ומציינת את מידת הוודאות."])} top={header}>
       {viewer}
 
       {tab === "home" ? (
         <Fragment>
+          <section className="hero">
+            <div>
+              <p className="hero-kicker">{x(["A family history", "היסטוריה משפחתית"])}</p>
+              <h1 className="hero-title">{x(["Tzvi and Rachel Goldblum", "צבי ורחל גולדבלום"])}</h1>
+              <p className="hero-sub">{x(["Gidon's maternal grandparents, Holocaust survivors Tzvi Hirsh (Henek) Goldblum of Lipno and Rachel Goldblum, née Guterman, of Sosnowiec. Every fact links to its source and says how sure it is.", "סבו וסבתו של גדעון מצד אמו, ניצולי השואה צבי הירש (הנק) גולדבלום מליפנו ורחל גולדבלום לבית גוטרמן מסוסנוביץ. כל עובדה מקושרת למקור שלה ומציינת את מידת הוודאות."])}</p>
+              <div className="hero-actions">
+                <button type="button" className="btn primary" onClick={() => go("timeline")}>{x(["Follow the route", "למסלול"])}</button>
+                <button type="button" className="btn" onClick={() => go("tzvi")}>{x(["Tzvi's story", "סיפורו של צבי"])}</button>
+                <button type="button" className="btn" onClick={() => go("rachel")}>{x(["Rachel's story", "סיפורה של רחל"])}</button>
+                <button type="button" className="btn" onClick={openLibrary}>{x(["Browse all documents", "לכל המסמכים"])} {arrow}</button>
+              </div>
+            </div>
+            <HeroPortrait he={he} onOpen={() => setPortrait(true)} />
+          </section>
+          <nav className="chapter-guide" aria-label={x(["Chapters", "פרקים"])}>
+            {([
+              ["01", ["Lipno and Sosnowiec", "ליפנו וסוסנוביץ"], ["Two families, two towns, before the war.", "שתי משפחות, שתי ערים, לפני המלחמה."], "tzvi"],
+              ["02", ["Wartime and ghettos", "המלחמה והגטאות"], ["Piotrków, Ostrowiec, the camps, and Sosnowiec in the war.", "פיוטרקוב, אוסטרובייץ, המחנות, וסוסנוביץ במלחמה."], "timeline"],
+              ["03", ["Goslar and rebuilding", "גוסלר והשיקום"], ["After the war in Goslar, and Bela born in 1947.", "אחרי המלחמה בגוסלר, ובלה שנולדה ב־1947."], "rachel"],
+              ["04", ["Israel and legacy", "ישראל והמורשת"], ["Aliyah in 1949, and the records the family kept.", "העלייה ב־1949, והרישומים ששמרה המשפחה."], "tree"],
+            ] as [string, B, B, Tab][]).map(([num, title, line, target]) => (
+              <button key={num} type="button" className="chapter-card" onClick={() => go(target)}>
+                <span className="chapter-num">{num}</span>
+                <strong>{x(title)}</strong>
+                <span>{x(line)}</span>
+              </button>
+            ))}
+          </nav>
+          <div className="pull">
+            <blockquote>{x(QUOTES[0])}</blockquote>
+            <cite>{x(["Tzvi Goldblum, Chapters of Horror, Sefer Lipno (1988)", "צבי גולדבלום, 'פרקי אימה', ספר ליפנו (1988)"])}</cite>
+          </div>
+          <Section heading={x(["The route", "המסלול"])} caption={x(["The map opens on every station. Choose a station to zoom in, or show all stations again.", "המפה נפתחת על כל התחנות. בחרו תחנה כדי להתקרב, או הציגו שוב את כל התחנות."])}>
+            <RouteMap he={he} selected={mapKey} onSelect={(key: string) => setMapKey(key)} story={mapStory} />
+          </Section>
           <Section heading={x(["Our grandparents", "סבא וסבתא"])}>
             <div dir={dir} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 }}>
               {([
@@ -1017,7 +1230,7 @@ export default function App() {
                 { k: "rachel" as Tab, col: C.guterman, tag: ["Grandmother", "סבתא"] as B, n: ["Rachel Goldblum, née Guterman", "רחל גולדבלום לבית גוטרמן"] as B, sv: ["Survived", "שרדה"] as B, lines: [["From Sosnowiec; daughter of Kalman Guterman, a shoe merchant.", "מסוסנוביץ; בתו של קלמן גוטרמן, סוחר נעליים."], ["Her wartime path is not yet known.", "דרכה בשנות המלחמה עדיין אינה ידועה."], ["Married Tzvi after the war; to Israel in 1949.", "נישאה לצבי אחרי המלחמה; עלתה לישראל ב־1949."]] as B[] },
               ]).map((h) => (
                 <a key={h.k} href={buildPath({ lang, tab: h.k, tz: "life", ra: "about", so: "records" })} onClick={(e) => { e.preventDefault(); go(h.k); }} dir={dir} style={{ display: "block", textAlign: "start", font: "inherit", cursor: "pointer", textDecoration: "none", color: t.text.primary, border: `1px solid ${t.border.default}`, borderInlineStart: `6px solid ${h.col}`, borderRadius: 16, padding: "16px 18px", background: h.col + "12", minWidth: 0 }}>
-                  {h.k === "tzvi" ? <div style={{ width: 96, marginBottom: 10 }}><Image src="asset:tzvi-portrait.jpg" alt={both(["Tzvi Goldblum, from his Yad Vashem video testimony, 31 May 2006", "צבי גולדבלום, מתוך עדות הווידאו שלו ביד ושם, 31 במאי 2006"])} ratio="11/14" fit="contain" /></div> : null}
+                  {h.k === "tzvi" ? <button type="button" className="portrait-btn" style={{ width: 96, marginBottom: 10 }} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setPortrait(true); }} aria-label={x(["Enlarge portrait", "הגדלת הדיוקן"])}><Image src="asset:tzvi-portrait.jpg" alt={both(["Tzvi Goldblum, from his Yad Vashem video testimony, 31 May 2006", "צבי גולדבלום, מתוך עדות הווידאו שלו ביד ושם, 31 במאי 2006"])} ratio="11/14" fit="contain" /><span className="tap-hint">{x(["Enlarge", "הגדלה"])}</span></button> : null}
                   <div style={{ ...t.font.caption, color: t.text.tertiary }}>{x(h.tag)}</div>
                   <div style={{ ...t.font.heading3, marginTop: 2 }}>{x(h.n)}</div>
                   {ul(h.lines)}
@@ -1034,7 +1247,7 @@ export default function App() {
           <Section heading={x(["In memory", "לזכרם"])} caption={x(["Family members murdered in the Holocaust, from the Pages of Testimony Tzvi and Rachel filed.", "בני משפחה שנרצחו בשואה, לפי דפי העד שמילאו צבי ורחל."])}>
             <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {MEMORY.map((m) => (
-                <div key={m.n[0]} style={{ flex: "1 1 200px", minWidth: 0, border: `1px ${m.possible ? "dashed" : "solid"} ${t.border.default}`, borderInlineStart: `4px solid ${m.side === "g" ? C.goldblum : C.guterman}`, borderRadius: 10, padding: "8px 12px" }}>
+                <div key={m.n[0]} className="static-card" style={{ flex: "1 1 200px", minWidth: 0, border: `1px ${m.possible ? "dashed" : "solid"} ${t.border.default}`, borderInlineStart: `4px solid ${m.side === "g" ? C.goldblum : C.guterman}`, borderRadius: 10, padding: "8px 12px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     <span style={{ width: 8, height: 8, borderRadius: 999, background: C.murdered, flex: "0 0 auto" }} />
                     <span style={{ ...t.font.body2, fontWeight: 600, color: t.text.primary }}>{x(m.n)}</span>
@@ -1052,7 +1265,7 @@ export default function App() {
                 ["rachel", ["Her Guterman family in Sosnowiec, what is known and not yet known, and the town's wartime history.", "משפחת גוטרמן בסוסנוביץ, מה ידוע ומה עדיין לא, ותולדות העיר במלחמה."]],
                 ["tree", ["Both families in one interactive tree. Colour it by fate, evidence or branch; select anyone for their records.", "שתי המשפחות בעץ אינטראקטיבי אחד. צבעו לפי גורל, ראיות או ענף; בחרו אדם כדי לראות את הרישומים."]],
                 ["timeline", ["52 events from 1887 to 2007 and both wartime routes, filterable by person and place.", "52 אירועים מ־1887 עד 2007 ושני מסלולי המלחמה, עם סינון לפי אדם ומקום."]],
-                ["sources", ["Every record with filters, where the sources differ, what is still to open, and questions for the family.", "כל הרישומים עם מסננים, היכן המקורות חלוקים, מה עוד לפתוח ושאלות למשפחה."]],
+                ["sources", ["Every scan, with filters by person and era, plus where the sources differ and questions still open.", "כל סריקה, עם סינון לפי אדם ותקופה, וגם היכן המקורות חלוקים ושאלות שעדיין פתוחות."]],
               ] as [Tab, B][]).map(([k, txt]) => {
                 const tb = TABS.find((q) => q.key === k) || TABS[0];
                 return (
@@ -1066,6 +1279,10 @@ export default function App() {
             </div>
           </Section>
 
+          <div className="pull">
+            <blockquote>{x(QUOTES[2])}</blockquote>
+            <cite>{x(["Tzvi Goldblum, Chapters of Horror, Sefer Lipno (1988)", "צבי גולדבלום, 'פרקי אימה', ספר ליפנו (1988)"])}</cite>
+          </div>
           <FamilyPhotos />
           <Section heading={x(["Colour key", "מקרא צבעים"])}>
             <div dir={dir} style={{ display: "grid", gap: 10 }}>
@@ -1095,7 +1312,10 @@ export default function App() {
               <Section heading={x(["Tzvi Hirsh (Henek) Goldblum", "צבי הירש (הנק) גולדבלום"])}>
                 <div dir={dir} style={{ border: `1px solid ${t.border.default}`, borderInlineStart: `6px solid ${C.goldblum}`, borderRadius: 16, padding: "18px 20px", background: C.goldblum + "12", display: "flex", flexWrap: "wrap", gap: 18, alignItems: "flex-start" }}>
                   <div style={{ flex: "0 0 150px", maxWidth: "100%" }}>
-                    <Image src="asset:tzvi-portrait.jpg" alt={both(["Tzvi Goldblum, from his Yad Vashem video testimony, 31 May 2006", "צבי גולדבלום, מתוך עדות הווידאו שלו ביד ושם, 31 במאי 2006"])} ratio="11/14" fit="contain" />
+                    <button type="button" className="portrait-btn" onClick={() => setPortrait(true)} aria-label={x(["Enlarge portrait", "הגדלת הדיוקן"])}>
+                      <Image src="asset:tzvi-portrait.jpg" alt={both(["Tzvi Goldblum, from his Yad Vashem video testimony, 31 May 2006", "צבי גולדבלום, מתוך עדות הווידאו שלו ביד ושם, 31 במאי 2006"])} ratio="11/14" fit="contain" />
+                      <span className="tap-hint">{x(["Enlarge portrait", "הגדלת הדיוקן"])}</span>
+                    </button>
                     <div style={{ ...t.font.caption, color: t.text.tertiary, marginTop: 6 }}>{x(["Tzvi Goldblum, from his Yad Vashem video testimony, 31 May 2006", "צבי גולדבלום, מתוך עדות הווידאו שלו ביד ושם, 31 במאי 2006"])}</div>
                   </div>
                   <div style={{ flex: "1 1 280px", minWidth: 0 }}>
@@ -1124,31 +1344,36 @@ export default function App() {
                   [["Work", "עבודה"], ["Bank Hapoalim, from clerk to head of the foreign-currency department (video, 2:35:29 to 2:37:00)", "בנק הפועלים, מפקיד ועד מנהל מחלקת מט״ח (סרטון, 2:35:29 עד 2:37:00)"]],
                   [["Died", "נפטר"], ["12 or 13 Jan 2007, buried in Netanya, Shikun Vatikim cemetery (BillionGraves; probable)", "12 או 13 בינואר 2007, נקבר בנתניה, בית העלמין שיכון ותיקים (BillionGraves; סביר)"]],
                 ] as [B, B][]).map(([k, v]) => ({ label: x(k), value: x(v) }))} />
-                {docStrip(["His records", "הרישומים שלו"], docsFor("tzvi"))}
+                <MapLinks he={he} places={[...PLACE_LINKS.lipno, ...PLACE_LINKS.piotrkow, ...PLACE_LINKS.israel]} />
+                {docStrip(["Wartime records, 1945", "רישומים מימי המלחמה, 1945"], TZVI_WARTIME)}
+                {docStrip(["Post-war records in Goslar, 1947", "רישומים אחרי המלחמה בגוסלר, 1947"], TZVI_DP)}
+                {docStrip(["Pages of Testimony, 1950s and 1999", "דפי עד, שנות ה־50 ו־1999"], TZVI_LATER)}
+                <div style={{ marginTop: 12 }}>{browseDocs}</div>
               </Section>
-              <Section heading={x(["Wartime route", "מסלול המלחמה"])} caption={x(["Select a stop, or step through with the buttons.", "בחרו תחנה, או עברו ביניהן בכפתורים."])}>
-                <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+              <Section heading={x(["Wartime route", "מסלול המלחמה"])} caption={x(["Select a stop to open its notes directly beneath it, or step through with the buttons.", "בחרו תחנה כדי לפתוח את הערותיה מיד מתחתיה, או עברו ביניהן בכפתורים."])}>
+                <div className="route-stack" dir={dir}>
                   {ROUTE.map((r, i) => {
                     const on = i === step;
                     return (
-                      <Fragment key={r.place}>
-                        {i > 0 ? <span style={{ color: t.text.tertiary, ...t.font.caption }}>{arrow}</span> : null}
-                        <button onClick={() => setStep(i)} aria-pressed={on} style={{ display: "inline-flex", alignItems: "center", gap: 6, font: "inherit", ...t.font.label, cursor: "pointer", padding: "5px 11px", borderRadius: 999, color: t.text.primary, border: `${on ? 2 : 1}px solid ${r.col}`, background: r.col + (on ? "40" : "14"), boxShadow: on ? `0 0 0 3px ${r.col}33` : "none", transition: t.motion.hover }}>
-                          <span style={{ width: 18, height: 18, borderRadius: 999, background: r.col, color: "#FFFFFF", display: "inline-flex", alignItems: "center", justifyContent: "center", ...t.font.caption, fontWeight: 600 }}>{i + 1}</span>
-                          {x(PL(r.place))}
+                      <div key={r.place} className="route-stop" data-open={on ? "true" : "false"}>
+                        <button type="button" className="stop-toggle stop-card" onClick={() => setStep(i)} aria-pressed={on} aria-expanded={on}>
+                          <span className="stop-index" style={{ background: r.col }}>{i + 1}</span>
+                          <span style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
+                            <span style={{ ...t.font.body2, fontWeight: 600 }}>{x(PL(r.place))}</span>
+                            <span style={{ ...t.font.caption, color: t.text.secondary }}>{x(r.phase) + " · " + x(r.dates)}</span>
+                          </span>
+                          <span className="tap-hint">{on ? x(["Open", "פתוח"]) : x(["Show notes", "הצגת הערות"])} <span className="chevron" aria-hidden="true">▾</span></span>
                         </button>
-                      </Fragment>
+                        {on ? (
+                          <div className="stop-body">
+                            {ul(r.points)}
+                            {STOP_DOCS[r.place] ? <div style={{ marginTop: 12 }}>{thumbs(STOP_DOCS[r.place], true)}</div> : null}
+                            {srcLine(r.links)}
+                          </div>
+                        ) : null}
+                      </div>
                     );
                   })}
-                </div>
-                <div dir={dir} style={{ marginTop: 16, border: `1px solid ${t.border.default}`, borderTop: `5px solid ${s.col}`, borderRadius: 16, padding: "16px 20px", background: s.col + "0F" }}>
-                  <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 8, alignItems: "baseline" }}>
-                    <span style={{ ...t.font.heading3, color: t.text.primary }}>{`${step + 1}. ${x(PL(s.place))}`}</span>
-                    <span style={{ ...t.font.label, color: t.text.secondary }}>{x(s.phase) + " · " + x(s.dates)}</span>
-                  </div>
-                  {ul(s.points)}
-                  {STOP_DOCS[s.place] ? <div style={{ marginTop: 12 }}>{thumbs(STOP_DOCS[s.place], true)}</div> : null}
-                  {srcLine(s.links)}
                 </div>
                 <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
                   <Button label={x(["Previous", "הקודם"])} disabled={step === 0} onClick={() => setStep(Math.max(0, step - 1))} />
@@ -1264,7 +1489,10 @@ export default function App() {
                   [["Aliyah", "עלייה"], ["19 Aug 1949 on the ship Anna Marie, with Tzvi and their daughter Bela (Israel immigrant lists)", "19 באוגוסט 1949 באונייה אנה מרי, עם צבי ובתם בלה (רשימות העולים לישראל)"]],
                   [["Children", "ילדים"], ["Bela (Bella-Malka), born 13 Apr 1947 in Goslar, and Avivit, born in Israel in 1956, Gidon's mother (family account)", "בלה (בלה-מלכה), שנולדה ב־13.4.1947 בגוסלר, ואביבית, שנולדה בישראל ב־1956, אמו של גדעון (לפי המשפחה)"]],
                 ] as [B, B][]).map(([k, v]) => ({ label: x(k), value: x(v) }))} />
-                {docStrip(["Her postwar records, 1946–49", "הרישומים שלה אחרי המלחמה, 1946–49"], docsFor("rachel"))}
+                {docStrip(["Wartime Sosnowiec records, 1940–1943", "מסמכי תקופת המלחמה בסוסנוביץ, 1940–1943"], RACHEL_WARTIME)}
+                {docStrip(["Post-war DP records, 1946–1949", "רישומים אחרי המלחמה, 1946–1949"], RACHEL_DP)}
+                {docStrip(["Pages she filed, 1950s", "דפים שמילאה, שנות ה־50"], RACHEL_LATER)}
+                <div style={{ marginTop: 12 }}>{browseDocs}</div>
               </Section>
               <Section heading={x(["What we know, and what we don't", "מה ידוע, ומה עדיין לא"])}>
                 <div dir={dir} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
@@ -1294,6 +1522,7 @@ export default function App() {
                   [["Court notice, 1946", "הודעת בית משפט, 1946"], ["A JRI-Poland index entry points to a notice in Monitor Polski 143/5/1946 from the Sosnowiec District Court concerning a Ruchla Guterman. Such notices were often death-declaration proceedings. It may or may not concern Rachel or her family; the notice itself has not been read.", "אינדקס JRI-Poland מפנה להודעה ב־Monitor Polski 143/5/1946 מטעם בית המשפט המחוזי בסוסנוביץ בעניין Ruchla Guterman. הודעות כאלה עסקו לעתים קרובות בהליכי הכרזת מוות. ייתכן שהיא נוגעת לרחל או למשפחתה וייתכן שלא; ההודעה עצמה טרם נקראה."], "possible", ["Unverified lead", "כיוון לא מאומת"]],
                   [["Rysza Goldblum, Bergen-Belsen DP camp", "Rysza גולדבלום, מחנה העקורים ברגן-בלזן"], ["A 1945 Jewish Agency survivor list (6140516). The given name is close to Rakhel, but nothing else matches, and a different Goldblum family from Dąbrowa and Katowice is well documented at that camp.", "רשימת ניצולים של הסוכנות היהודית מ־1945 (6140516). השם הפרטי קרוב לרחל, אבל שום פרט אחר אינו תואם, ובמחנה מתועדת היטב משפחת גולדבלום אחרת מדומברובה ומקטוביץ."], "possible", ["Possible, weak", "אפשרי, חלש"]],
                 ] as [B, B, Ev, B | null][]).map(([a, b, ev, lab]) => [x(a), x(b), <Badge he={he} ev={ev} label={lab ? x(lab) : undefined} />])} />
+                <MapLinks he={he} places={PLACE_LINKS.goslar} />
                 <LinkCards links={links([AR_GOSW, AR_GOS3, AR_GOS1, AR_AJDC, AR_DP_L, VIDEO, MEM_EN, RYSZA, JRI_MON])} />
               </Section>
               <Section heading={x(["Looking for the camp and the 1949 aliyah", "מחפשים את המחנה ואת העלייה ב־1949"])} caption={x(["Research notes as of 5 Dec 2026. The Goslar records are findings; the rest are leads.", "הערות מחקר נכון ל־5 בדצמבר 2026. רישומי גוסלר הם ממצאים; השאר כיוונים."])}>
@@ -1344,6 +1573,7 @@ export default function App() {
                   <Badge he={he} ev="confirmed" label={x(["The household is confirmed by two wartime records", "משק הבית מאומת בשני רישומים מימי המלחמה"])} />
                 </div>
                 <Text>{x(["October 1940: a Judenrat support request (T64864) is addressed to Kalma Guterman at Modrzejowska 31 (Modrowgasse 31). It names his confiscated property as a shoe shop at Modrzejowska 29, which matches 'shoe merchant' on his Yad Vashem Page of Testimony. A note on the reverse, dated 7 October 1940, says that his household consists of his wife Malka Guterman and 3 minor children aged 12, 17 and 19. That Malka was Kalman’s wife supports her being Rachel’s mother, though it does not prove it.", "אוקטובר 1940: בקשת תמיכה ליודנראט (T64864) מופנית לקלמה גוטרמן ברחוב מוג'ז'יובסקה 31 (Modrowgasse 31). הרכוש שהוחרם ממנו מתואר כחנות נעליים ברחוב מוג'ז'יובסקה 29, מה שמתאים ל'סוחר נעליים' בדף העד שלו ביד ושם. בהערה בגב הטופס, מ־7 באוקטובר 1940, נכתב שבמשק ביתו גרים אשתו מלכה גוטרמן ושלושה ילדים קטינים בני 12, 17 ו־19. העובדה שמלכה הייתה אשתו של קלמן מחזקת את ההשערה שהייתה אמה של רחל, אך אינה מוכיחה אותה."])}</Text>
+                <MapLinks he={he} places={PLACE_LINKS.sosnowiec.filter((place) => place.query.includes("Modrzejowska"))} />
                 <div dir={dir} style={{ border: `1px solid ${t.border.default}`, borderRadius: 12, padding: "14px 16px", display: "grid", gap: 10 }}>
                   <div style={{ ...t.font.body1, fontWeight: 600, color: t.text.primary }}>{x(["Translation of the letter", "תרגום המכתב"])}</div>
                   <Text>{x(["The letter is in German. The translation below follows the front, folio 211, and the handwritten note on the reverse, folio 212. On the first scan, the left page is folio 210, a different applicant’s reverse; Kalma Guterman’s letter is the right page. On the second scan, the reverse of his letter is the left page; the right page is folio 213, a different applicant.", "המכתב כתוב בגרמנית. התרגום שלהלן עוקב אחר החזית, דף 211, ואחר ההערה בכתב יד בגב, דף 212. בסריקה הראשונה העמוד השמאלי הוא דף 210, גב הטופס של מבקש אחר; מכתבו של קלמה גוטרמן הוא העמוד הימני. בסריקה השנייה גב מכתבו הוא העמוד השמאלי; העמוד הימני הוא דף 213, מבקש אחר."])}</Text>
@@ -1357,6 +1587,7 @@ export default function App() {
                   <Text>{x(["Handwritten note on the reverse, 7 October 1940: “In the applicant’s household live his wife Malka Guterman (18 RM) and 3 minor children aged 12, 17, and 19 (6 RM). Housing allowance (8 RM).” Total: 32 RM a month.", "הערה בכתב יד בגב הדף, 7 באוקטובר 1940: ״במשק הבית של המבקש מתגוררים אשתו מלכה גוטרמן (18 רייכסמארק) ו־3 ילדים קטינים בגילאי 12, 17 ו־19 (6 רייכסמארק). קצבת דיור (8 רייכסמארק).״ סה״כ: 32 רייכסמארק לחודש."])}</Text>
                 </div>
                 <Text>{x(["February 1943: Środula ghetto transfer list no. 12 (moves of 25–28 Feb 1943, dated Sosnowitz, 18 March 1943), rows 149–153, lists all five together. They were moved from Modrzejowska 31 to Stefana Okrzei 50 (Zeilenweg 50) in the Środula ghetto. The surname is typed Gutterman, one of the spellings the family remembers.", "פברואר 1943: רשימת ההעברה מס' 12 לגטו שרדולה (העברות של 25–28 בפברואר 1943, מתוארכת סוסנוביץ, 18 במרץ 1943), שורות 149–153, מונה את חמשתם יחד. הם הועברו מרחוב מוג'ז'יובסקה 31 לרחוב סטפנה אוקז'יי 50 (Zeilenweg 50) בגטו שרדולה. שם המשפחה מוקלד Gutterman, אחד האיותים הזכורים במשפחה."])}</Text>
+                <MapLinks he={he} places={PLACE_LINKS.sosnowiec.filter((place) => place.query.includes("Modrzejowska 31") || place.query.includes("Okrzei"))} />
                 <Table columns={[x(["Row", "שורה"]), x(["Name as typed", "השם כפי שהוקלד"]), x(["Born", "נולד/ה"]), x(["Birthplace", "מקום לידה"])]} rows={[
                   ["149", <a href="https://zaglebie-records.pages.dev/sosnowiec/lists/?lang=en#/p/I-12:149" target="_blank" rel="noreferrer" style={{ color: t.text.accent }}>{x(["Kałma (Kalman) Gutterman, Israel", "קלמה (קלמן) גוטרמן, ישראל"])}</a>, x(["20 May 1895", "20 במאי 1895"]), x(["Będzin", "בנדין"])],
                   ["150", <a href="https://zaglebie-records.pages.dev/sosnowiec/lists/?lang=en#/p/I-12:150" target="_blank" rel="noreferrer" style={{ color: t.text.accent }}>{x(["Małka Gutterman, Sara", "מלכה גוטרמן, שרה"])}</a>, x(["17 March 1895", "17 במרץ 1895"]), x(["Będzin", "בנדין"])],
@@ -1373,14 +1604,15 @@ export default function App() {
                     ["Kalman’s death: he is listed alive in Sosnowiec in February 1943, while his Page of Testimony gives ‘Auschwitz 1941’.", "מותו של קלמן: הוא רשום כחי בסוסנוביץ בפברואר 1943, ואילו בדף העד שלו כתוב ׳אושוויץ 1941׳."],
                   ])}
                 </div>
-                {docStrip(["The scans", "הסריקות"], ["zag-t64864", "zag-t64864-rev", "zag-srodula-12"])}
+                <DocumentSpread he={he} docs={spreadDocs} activeId={folio} onSelect={setFolio} onZoom={openDoc} translation={spreadTranslation} mobilePane={spreadPane} onPane={setSpreadPane} />
+                <MapLinks he={he} places={PLACE_LINKS.sosnowiec} />
                 <LinkCards links={links([ZAG_REQ, ZAG_LIST])} />
                 {srcLine([ZAG_REQ, ZAG_LIST])}
               </Section>
               <Section heading={x(["Other Sosnowiec Gutermans", "בני גוטרמן נוספים מסוסנוביץ"])} caption={x(["Not yet opened. None has been shown to belong to Rachel's household.", "טרם נפתחו. לא הוכח שמי מהם שייך לבית של רחל."])}>
                 <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                   {([["Braindel", "ברנדל"], ["Chaim, b. 1911", "חיים, יליד 1911"], ["Moniek Moshe, b. 1915", "מוניק משה, יליד 1915"], ["Rozia Shoshana", "רוזיה שושנה"], ["Jakub, b. 1928", "יעקב, יליד 1928"], ["Fela, b. 1919", "פלה, ילידת 1919"], ["Rozalja, b. 1896", "רוזליה, ילידת 1896"], ["Gitl Tova, b. 1901", "גיטל טובה, ילידת 1901"], ["Another Kalman", "קלמן נוסף"], ["Duplicate pages for Karola and David", "דפים כפולים לקרולה ולדוד"]] as B[]).map((n) => (
-                    <span key={n[0]} style={{ display: "inline-flex", alignItems: "center", gap: 6, ...t.font.label, padding: "4px 12px", borderRadius: 999, border: `1px dashed ${C.pending}`, color: t.text.primary }}>
+                    <span key={n[0]} className="static-card" style={{ display: "inline-flex", alignItems: "center", gap: 6, ...t.font.label, padding: "4px 12px", borderRadius: 999, border: `1px dashed ${C.pending}`, color: t.text.primary }}>
                       <span style={{ width: 7, height: 7, borderRadius: 999, border: `1.5px solid ${C.guterman}` }} />{x(n)}
                     </span>
                   ))}
@@ -1396,20 +1628,27 @@ export default function App() {
             </Fragment>
           ) : null}
           {ra === "town" ? (
-            <Section heading={x(["Sosnowiec during the war", "סוסנוביץ בזמן המלחמה"])} caption={x(["Town history, not Rachel's own story. Select a stage.", "תולדות העיר, לא סיפורה האישי של רחל. בחרו שלב."])}>
-              <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            <Section heading={x(["Sosnowiec during the war", "סוסנוביץ בזמן המלחמה"])} caption={x(["Town history, not Rachel's own story. Select a stage to open it in place.", "תולדות העיר, לא סיפורה האישי של רחל. בחרו שלב כדי לפתוח אותו במקום."])}>
+              <div className="route-stack" dir={dir}>
                 {STAGES.map((g, i) => {
                   const on = i === stage;
-                  return <button key={g.w[0]} onClick={() => setStage(i)} aria-pressed={on} style={{ font: "inherit", ...t.font.label, cursor: "pointer", padding: "5px 11px", borderRadius: 999, color: t.text.primary, border: `${on ? 2 : 1}px solid ${C.guterman}`, background: C.guterman + (on ? "40" : "12"), transition: t.motion.hover }}>{x(g.w)}</button>;
+                  return (
+                    <div key={g.w[0]} className="route-stop" data-open={on ? "true" : "false"}>
+                      <button type="button" className="stop-toggle stage-chip" onClick={() => setStage(i)} aria-pressed={on} aria-expanded={on}>
+                        <span className="stop-index" style={{ background: C.guterman }}>{i + 1}</span>
+                        <span style={{ ...t.font.body2, fontWeight: 600, flex: 1, textAlign: "start" }}>{x(g.w)}</span>
+                        <span className="tap-hint">{on ? x(["Open", "פתוח"]) : x(["Show stage", "הצגת השלב"])} <span className="chevron" aria-hidden="true">▾</span></span>
+                      </button>
+                      {on ? (
+                        <div className="stop-body">
+                          <div style={{ ...t.font.heading3, color: t.text.primary }}>{x(g.ti)}</div>
+                          <div style={{ ...t.font.body2, color: t.text.primary, marginTop: 6 }}>{x(g.tx)}</div>
+                          {srcLine(g.ls)}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
                 })}
-              </div>
-              <div dir={dir} style={{ marginTop: 14, borderInlineStart: `5px solid ${C.context}`, borderRadius: 12, padding: "14px 18px", background: C.context + "14" }}>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline", justifyContent: "space-between" }}>
-                  <span style={{ ...t.font.heading3, color: t.text.primary }}>{x(sg.ti)}</span>
-                  <span style={{ ...t.font.label, color: t.text.secondary }}>{x(sg.w)}</span>
-                </div>
-                <div style={{ ...t.font.body2, color: t.text.primary, marginTop: 6 }}>{x(sg.tx)}</div>
-                {srcLine(sg.ls)}
               </div>
               <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
                 <Button label={x(["Previous", "הקודם"])} disabled={stage === 0} onClick={() => setStage(Math.max(0, stage - 1))} />
@@ -1423,33 +1662,52 @@ export default function App() {
 
       {tab === "tree" ? (
         <Fragment>
-          <Section heading={x(["Family tree: Goldblum and Guterman", "עץ המשפחה: גולדבלום וגוטרמן"])} caption={x(["Select anyone to see their details below. Colour the tree by fate, by how strong the evidence is, or by family branch.", "בחרו אדם כדי לראות את פרטיו למטה. צבעו את העץ לפי גורל, לפי חוזק הראיות או לפי ענף המשפחה."])}>
+          <Section heading={x(["Family tree: Goldblum and Guterman", "עץ המשפחה: גולדבלום וגוטרמן"])} caption={x(["Select anyone to open their details beside that person. Colour the tree by fate, by how strong the evidence is, or by family branch.", "בחרו אדם כדי לפתוח את פרטיו ליד אותו אדם. צבעו את העץ לפי גורל, לפי חוזק הראיות או לפי ענף המשפחה."])}>
             <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
               <Segmented options={[{ value: "fate", label: x(["Colour by fate", "צבע לפי גורל"]) }, { value: "evidence", label: x(["By evidence", "לפי ראיות"]) }, { value: "branch", label: x(["By branch", "לפי ענף"]) }]} value={mode} onChange={(v: string) => setMode(v)} />
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
                 {legendItems.map((l) => keyItem(x(l.l), l.col, l.hollow || l.dashed, l.dashed))}
               </div>
             </div>
-            <div dir={dir} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16, marginTop: 16 }}>
-              {panel(["Goldblum", "גולדבלום"], ["Lipno · Tzvi's family", "ליפנו · משפחת צבי"], C.goldblum, (<Fragment>{row(["hershkorn"])}{vline}{row(["aharon", "bela"], ["married", "נשואים"])}{vline}{kids(GOLDBLUM_KIDS)}</Fragment>))}
-              {panel(["Guterman", "גוטרמן"], ["Sosnowiec · Rachel's family", "סוסנוביץ · משפחת רחל"], C.guterman, (<Fragment>{row(["gutgp"])}{vline}{row(["kalman", "malka"], ["possibly with", "אולי עם"])}{vline}{kids(GUTERMAN_KIDS)}</Fragment>))}
+            <div className="tree-board" dir={dir} style={{ marginTop: 16 }}>
+              <div className="tree-branch">
+                <h3>{x(["Goldblum", "גולדבלום"])}</h3>
+                <p className="caption">{x(["Lipno · Tzvi's family", "ליפנו · משפחת צבי"])}</p>
+                <div className="gen-label">{x(["Grandparents", "סבים"])}</div>
+                {row(["hershkorn"], "gold")}
+                {vline}
+                <div className="gen-label">{x(["Parents", "הורים"])}</div>
+                {row(["aharon", "bela"], "gold", ["married", "נשואים"])}
+                {vline}
+                <div className="gen-label">{x(["Children", "ילדים"])}</div>
+                {kids(GOLDBLUM_KIDS, "gold")}
+              </div>
+              <div className="tree-branch">
+                <h3>{x(["Guterman", "גוטרמן"])}</h3>
+                <p className="caption">{x(["Sosnowiec · Rachel's family", "סוסנוביץ · משפחת רחל"])}</p>
+                <div className="gen-label">{x(["Grandparents", "סבים"])}</div>
+                {row(["gutgp"], "gut")}
+                {vline}
+                <div className="gen-label">{x(["Parents", "הורים"])}</div>
+                {row(["kalman", "malka"], "gut", ["possibly with", "אולי עם"])}
+                {vline}
+                <div className="gen-label">{x(["Children", "ילדים"])}</div>
+                {kids(GUTERMAN_KIDS, "gut")}
+              </div>
+              <div className="tree-branch">
+                <h3>{x(["After the war", "אחרי המלחמה"])}</h3>
+                <p className="caption">{x(["Germany, then Israel from 1949", "גרמניה, ומ־1949 ישראל"])}</p>
+                <div className="gen-label">{x(["Tzvi and Rachel", "צבי ורחל"])}</div>
+                {row(["tzvi", "rachel"], "after", ["married after the war; in Goslar by 1947", "נישאו אחרי המלחמה; בגוסלר עד 1947"])}
+                {vline}
+                <div className="gen-label">{x(["Daughters", "בנות"])}</div>
+                {row(["belad", "avivit"], "after")}
+                {vline}
+                <div className="gen-label">{x(["Grandson", "נכד"])}</div>
+                {row(["gidon"], "after")}
+              </div>
             </div>
-            <div style={{ marginTop: 16 }}>
-              {panel(["After the war", "אחרי המלחמה"], ["Germany, then Israel from 1949", "גרמניה, ומ־1949 ישראל"], C.next, (<Fragment>{row(["tzvi", "rachel"], ["married after the war; in Goslar by 1947", "נישאו אחרי המלחמה; בגוסלר עד 1947"])}{vline}{row(["belad", "avivit"])}{vline}{row(["gidon"])}</Fragment>))}
-            </div>
-          </Section>
-          <Section heading={x(sp.n)}>
-            <Properties items={[
-              { label: x(["Relationship", "קרבה"]), value: x(sp.role) },
-              ...(sp.heb && !he ? [{ label: "Hebrew", value: <span dir="rtl" lang="he">{sp.n[1]}</span> }] : []),
-              { label: x(["Family branch", "ענף"]), value: x(BR_L[sp.branch]) },
-              { label: x(["Fate", "גורל"]), value: <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{fateDot(sp.fate)}{x(sp.ft)}</span> },
-              { label: x(["Evidence", "ראיות"]), value: <Badge he={he} ev={sp.ev} /> },
-            ]} />
-            <BulletList items={sp.facts.map((f) => x(f))} />
-            {docStrip(["Documents", "מסמכים"], docsFor(sp.id))}
-            {sp.recs.length ? <LinkCards links={links(sp.recs)} /> : null}
-            {sp.tab ? <div><Button label={x(["Open their tab", "ללשונית שלהם"])} onClick={() => go(sp.tab || "home")} /></div> : null}
+            {treeOpen ? <Sheet closeLabel={x(["Close", "סגירה"])} onClose={() => setTreeOpen(false)}>{personDetail}</Sheet> : null}
           </Section>
           <Section heading={x(["Everyone at a glance", "כולם במבט אחד"])}>
             <Segmented options={[{ value: "all", label: x(["Everyone", "כולם"]), count: PEOPLE.length }, { value: "goldblum", label: x(["Goldblum side", "צד גולדבלום"]) }, { value: "guterman", label: x(["Guterman side", "צד גוטרמן"]) }]} value={side} onChange={(v: string) => setSide(v)} />
@@ -1460,13 +1718,26 @@ export default function App() {
         </Fragment>
       ) : null}
 
+      {tab === "map" ? (
+        <Section heading={x(["The route", "המסלול"])} caption={x(["Every station is on the map at the start. Choose a marker or a station to zoom in. Show all stations brings the whole journey back.", "כל התחנות מופיעות במפה כבר בהתחלה. בחרו סימון או תחנה כדי להתקרב. הצגת כל התחנות מחזירה את המסלול כולו."])}>
+          <RouteMap he={he} selected={mapKey} onSelect={(key: string) => setMapKey(key)} story={mapStory} />
+        </Section>
+      ) : null}
+
       {tab === "timeline" ? (
         <Fragment>
-          <Section heading={x(["Routes", "מסלולים"])} caption={x(["Select a stop to filter the timeline to that place; select it again to clear.", "בחרו תחנה כדי לסנן את ציר הזמן לפי המקום; בחירה נוספת מבטלת את הסינון."])}>
-            <div style={{ display: "grid", gap: 16 }}>
+          <Section heading={x(["Routes", "מסלולים"])} caption={x(["The map opens on every station. Choose a station to zoom in and filter the timeline.", "המפה נפתחת על כל התחנות. בחרו תחנה כדי להתקרב ולסנן את ציר הזמן."])}>
+            <RouteMap he={he} selected={mapKey} onSelect={(key: string) => { setMapKey(key); if (!key) setPlace("all"); else if (key !== "goslar") setPlace(key); }} story={mapStory} />
+            <div style={{ display: "grid", gap: 16, marginTop: 16 }}>
               {routeStrip(["Tzvi's path", "דרכו של צבי"], C.goldblum, ROUTE)}
               {routeStrip(["Rachel's path", "דרכה של רחל"], C.guterman, RACHEL_ROUTE)}
             </div>
+            {place !== "all" ? (
+              <div className="inline-detail" role="status">
+                <span>{he ? `ציר הזמן למטה מסונן לפי ${x(PL(place))}: ${shown.length} אירועים.` : `The timeline below is filtered to ${x(PL(place))}: ${shown.length} events.`}</span>
+                <div style={{ marginTop: 8 }}><Button label={x(["Clear place filter", "ביטול סינון המקום"])} onClick={() => setPlace("all")} /></div>
+              </div>
+            ) : null}
             <Text>{x(["Not shown on Tzvi's route: digging at the Soviet–Polish border (1940–1942, he returned to Piotrków) and the Chrzanów ghetto, which his registration lists without a date.", "לא מופיעים במסלול של צבי: החפירה בגבול הסובייטי-פולני (1940–1942, הוא חזר לפיוטרקוב) וגטו חז'נוב, שמופיע ברישום שלו ללא תאריך."])}</Text>
           </Section>
           <Section heading={x(["Timeline", "ציר הזמן"])}>
@@ -1476,33 +1747,48 @@ export default function App() {
               <Toggle label={x(["Show town history", "הצגת תולדות הערים"])} value={hist} onChange={(v: boolean) => setHist(v)} />
               <Button label={x(["Reset", "איפוס"])} icon="refresh" onClick={() => { setWho("all"); setPlace("all"); setHist(true); }} />
             </div>
-            <div style={{ ...t.font.caption, color: t.text.tertiary, marginTop: 10 }}>{he ? `מוצגים ${shown.length} מתוך ${EVENTS.length} אירועים. טבעת בורדו מסמנת מות בן משפחה.` : `Showing ${shown.length} of ${EVENTS.length} events. A burgundy ring marks a family member's death.`}</div>
+            <div style={{ ...t.font.caption, color: t.text.tertiary, marginTop: 10 }}>{he ? `מוצגים ${shown.length} מתוך ${EVENTS.length} אירועים.` : `Showing ${shown.length} of ${EVENTS.length} events.`}</div>
             <div dir={dir} style={{ marginTop: 16 }}>
               {shown.map((e, i) => {
-                const col = WHO_COL[e.who[0]];
-                const last = i === shown.length - 1;
+                const id = e.w[0] + e.ti[0];
+                const open = openEvent === id;
+                const year = (e.w[0].match(/\d{4}/) || ["—"])[0];
+                const prevYear = i > 0 ? ((shown[i - 1].w[0].match(/\d{4}/) || [""])[0]) : "";
+                const era = !prevYear || year.slice(0, 3) !== prevYear.slice(0, 3) || (year < "1939" && prevYear >= "1939") ? year : "";
+                const docs = (EV_DOCS[e.ti[0]] || []).map((docId) => docOf(docId)).filter((d): d is Doc => !!d).slice(0, 3);
                 return (
-                  <div key={e.w[0] + e.ti[0]} style={{ display: "grid", gridTemplateColumns: "minmax(76px, 120px) 22px minmax(0, 1fr)", columnGap: 10 }}>
-                    <div style={{ ...t.font.label, color: t.text.secondary, textAlign: "end", paddingTop: 10 }}>{x(e.w)}</div>
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                      <div style={{ width: 2, height: 12, background: i === 0 ? "transparent" : t.border.default }} />
-                      <div style={{ width: 14, height: 14, borderRadius: 999, background: e.ev === "context" ? "transparent" : col, border: `3px solid ${e.loss ? C.murdered : col}`, boxShadow: e.loss ? `0 0 0 2px ${C.murdered}33` : "none" }} />
-                      <div style={{ width: 2, flex: 1, background: last ? "transparent" : t.border.default }} />
-                    </div>
-                    <div style={{ padding: "6px 0 18px 0", minWidth: 0 }}>
-                      <div style={{ borderInlineStart: `3px solid ${col}`, background: col + "10", borderRadius: 10, padding: "10px 14px" }}>
-                        <div style={{ ...t.font.body1, fontWeight: 600, color: t.text.primary }}>{x(e.ti)}</div>
-                        <div style={{ ...t.font.body2, color: t.text.secondary, marginTop: 4 }}>{x(e.d)}</div>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8, alignItems: "center" }}>
-                          <Badge he={he} ev={e.ev} />
-                          {e.who.map((w) => <span key={w} style={{ ...t.font.caption, padding: "1px 8px", borderRadius: 999, background: WHO_COL[w] + "26", color: t.text.primary }}>{x(WHO_L[w])}</span>)}
-                          {e.pl.map((p) => <button key={p} onClick={() => setPlace(p)} style={{ font: "inherit", ...t.font.caption, cursor: "pointer", padding: "1px 8px", borderRadius: 999, border: `1px solid ${t.border.default}`, background: "transparent", color: t.text.secondary }}>{x(PL(p))}</button>)}
-                        </div>
-                        {srcLine(e.src)}
-                        {EV_DOCS[e.ti[0]] ? <div style={{ marginTop: 10 }}>{thumbs(EV_DOCS[e.ti[0]], true)}</div> : null}
+                  <Fragment key={id}>
+                    {era && (i === 0 || year !== prevYear) ? <h3 className="era">{year < "1939" ? x(["Before the war", "לפני המלחמה"]) : year < "1945" ? x(["The war years", "שנות המלחמה"]) : year < "1949" ? x(["After liberation", "אחרי השחרור"]) : x(["Israel", "ישראל"])}</h3> : null}
+                    <article className="story-event">
+                      <div className="year-mark">{x(e.w)}</div>
+                      <div>
+                        <button type="button" className="event-card" aria-expanded={open} onClick={() => setOpenEvent(open ? "" : id)}>
+                          <h3>{x(e.ti)}</h3>
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                            <Badge he={he} ev={e.ev} />
+                            {e.pl.map((p) => <span key={p} className="tap-hint">{x(PL(p))}</span>)}
+                            <span className="tap-hint">{open ? x(["Hide details", "הסתרת פרטים"]) : x(["Show details", "הצגת פרטים"])}</span>
+                          </div>
+                          {docs.length ? <div className="event-thumbs">{docs.map((d) => <Image key={d.id} src={d.src} alt={x(d.short)} ratio="4/5" />)}</div> : null}
+                        </button>
+                        {open ? (
+                          <div className="inline-detail">
+                            <p>{x(e.d)}</p>
+                            {e.ti[0] === "The Goldblums are registered in Goslar" ? <MapLinks he={he} places={PLACE_LINKS.goslar} /> : null}
+                            {e.ti[0] === "Tzvi builds a new life: Pardesiya, Netanya, Bank Hapoalim" ? <MapLinks he={he} places={PLACE_LINKS.israel} /> : null}
+                            {e.ti[0] === "Tzvi Goldblum dies in Israel" ? <MapLinks he={he} places={PLACE_LINKS.israel.filter((place) => place.query.includes("cemetery") || place.query.includes("Netanya, Israel"))} /> : null}
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
+                              {e.who.map((w) => <span key={w} style={{ ...t.font.caption, padding: "1px 8px", borderRadius: 999, background: WHO_COL[w] + "26" }}>{x(WHO_L[w])}</span>)}
+                              {e.pl.map((p) => <button key={p} type="button" className="place-chip btn" aria-pressed={place === p} onClick={() => setPlace(place === p ? "all" : p)}>{x(PL(p))} · {x(["filter", "סינון"])}</button>)}
+                            </div>
+                            {e.pl.includes(place) && place !== "all" ? <div className="tap-hint" role="status">{he ? `ציר הזמן מסונן לפי ${x(PL(place))}.` : `Timeline filtered to ${x(PL(place))}.`}</div> : null}
+                            {srcLine(e.src)}
+                            {EV_DOCS[e.ti[0]] ? <div style={{ marginTop: 10 }}>{thumbs(EV_DOCS[e.ti[0]], true)}</div> : null}
+                          </div>
+                        ) : null}
                       </div>
-                    </div>
-                  </div>
+                    </article>
+                  </Fragment>
                 );
               })}
             </div>
@@ -1513,6 +1799,22 @@ export default function App() {
 
       {tab === "sources" ? (
         <Fragment>
+          <Section heading={x(["Document library", "ספריית המסמכים"])} caption={x(["Filter by person and by era. Each card opens the scan, and the 1940 letter and 1943 list also open their translations.", "סננו לפי אדם ולפי תקופה. כל כרטיס פותח את הסריקה, ולמכתב מ־1940 ולרשימה מ־1943 יש גם תרגום."])}>
+            <div className="doc-filters" dir={dir}>
+              <div className="doc-filter-row" role="group" aria-label={x(["Filter by person", "סינון לפי אדם"])}>
+                {([["all", ["All", "הכול"]], ["tzvi", ["Tzvi (Goldblum)", "צבי (גולדבלום)"]], ["rachel", ["Rachel (Guterman)", "רחל (גוטרמן)"]], ["together", ["Together (1946–49)", "יחד (1946–1949)"]]] as [string, B][]).map(([value, label]) => (
+                  <button key={value} type="button" className="btn" aria-pressed={libWho === value} onClick={() => setLibWho(value)}>{x(label)}</button>
+                ))}
+              </div>
+              <div className="doc-filter-row" role="group" aria-label={x(["Filter by era", "סינון לפי תקופה"])}>
+                {([["all", ["All eras", "כל התקופות"]], ["wartime", ["Pre-war & Wartime (1917–1945)", "לפני המלחמה ובמלחמה (1917–1945)"]], ["dp", ["Post-war DP Years (1946–1949)", "שנות העקורים אחרי המלחמה (1946–1949)"]], ["later", ["Memoirs & Later", "זיכרונות ומאוחר יותר"]]] as [string, B][]).map(([value, label]) => (
+                  <button key={value} type="button" className="btn" aria-pressed={libEra === value} onClick={() => setLibEra(value)}>{x(label)}</button>
+                ))}
+              </div>
+            </div>
+            <p className="doc-count" role="status">{he ? `מוצגים ${libraryDocs.length} מסמכים` : `Showing ${libraryDocs.length} documents`}</p>
+            {thumbs(libraryDocs.map((d) => d.id))}
+          </Section>
           {sub(so, setSo, [["records", ["Records", "רישומים"]], ["docs", ["Documents", "מסמכים"]], ["differ", ["Where sources differ", "היכן המקורות חלוקים"]], ["todo", ["To do & questions", "משימות ושאלות"]], ["versions", ["Versions", "גרסאות"]]])}
           {so === "records" ? (
             <Fragment>
@@ -1541,6 +1843,7 @@ export default function App() {
                   <Select label={x(["Type", "סוג"])} value={kind} onChange={(v: string) => setKind(v)} options={[{ value: "all", label: x(["All types", "כל הסוגים"]) }, ...(Object.keys(KIND_L) as Kind[]).map((k) => ({ value: k, label: x(KIND_L[k]) }))]} />
                   <Select label={x(["Status", "מצב"])} value={st} onChange={(v: string) => setSt(v)} options={[{ value: "all", label: x(["Any status", "כל מצב"]) }, ...(Object.keys(ST_L) as St[]).map((k) => ({ value: k, label: x(ST_L[k].l) }))]} />
                 </div>
+                <div className="filter-status" role="status">{he ? `מוצגים ${recRows.length} מתוך ${RECS.length} רישומים.` : `Showing ${recRows.length} of ${RECS.length} records.`}</div>
                 <Table columns={[x(["Record", "רישום"]), x(["Family", "משפחה"]), x(["Type", "סוג"]), x(["Status", "מצב"]), x(["Notes", "הערות"])]}
                   rows={recRows.map((r) => [
                     <a href={r[0].href} target="_blank" rel="noreferrer" style={{ color: t.text.accent }}>{x(r[0].t)}</a>,
@@ -1572,27 +1875,11 @@ export default function App() {
           ) : null}
           {so === "docs" ? (
             <Fragment>
-              <Section heading={x(["Documents and scans", "מסמכים וסריקות"])} caption={x([`${DOCS.length} scans from Yad Vashem, the Arolsen Archives and Zagłębie Records. Select one to enlarge it.`, `${DOCS.length} סריקות מיד ושם, מארכיון ארולסן ומ־Zagłębie Records. בחרו סריקה כדי להגדיל אותה.`])}>
-                <Segmented options={GAL_OPTS.map((o) => ({ value: o[0], label: x(o[1]), count: DOCS.filter((d) => galMatch(d, o[0])).length }))} value={gal} onChange={(v: string) => setGal(v)} />
-                <div dir={dir} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: 12 }}>
-                  {galDocs.map((d) => {
-                    const col = famCol(d.fam);
-                    return (
-                      <div key={d.id} style={{ border: `1px solid ${col}66`, borderTop: `4px solid ${col}`, borderRadius: 14, padding: 10, background: col + "0D", display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
-                        <button onClick={() => openDoc(d.id)} aria-label={x(["Enlarge: ", "הגדלה: "]) + x(d.t)} style={{ font: "inherit", cursor: "pointer", padding: 0, border: "none", background: "transparent", display: "block", width: "100%" }}>
-                          <Image src={d.src} alt={both(d.t)} ratio="4/5" fit="contain" />
-                        </button>
-                        <span style={{ ...t.font.body2, fontWeight: 600, color: t.text.primary }}>{x(d.t)}</span>
-                        <span style={{ ...t.font.caption, color: t.text.secondary }}>{x(d.by)}</span>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                          <Pill col={col} label={x(FAM_L[d.fam])} />
-                          <Pill col={C.pending} label={x(d.kind)} hollow />
-                        </div>
-                        <a href={d.href} target="_blank" rel="noreferrer" style={{ ...t.font.caption, color: t.text.accent }}>{x(["Source: ", "מקור: "]) + x(d.lt)}</a>
-                      </div>
-                    );
-                  })}
+              <Section heading={x(["The 1940 letter and the 1943 list", "המכתב מ־1940 והרשימה מ־1943"])} caption={x(["Scan and translation sit side by side on a wide screen. On a phone, switch between Scan and Translation.", "במסך רחב הסריקה והתרגום זה לצד זה. בטלפון עוברים בין סריקה לתרגום."])}>
+                <div id="translation-spread">
+                  <DocumentSpread he={he} docs={spreadDocs} activeId={folio} onSelect={setFolio} onZoom={openDoc} translation={spreadTranslation} mobilePane={spreadPane} onPane={setSpreadPane} />
                 </div>
+                <MapLinks he={he} places={PLACE_LINKS.sosnowiec} />
               </Section>
               <Section heading={x(["About these copies", "על העותקים"])}>
                 <BulletList items={([
@@ -1642,14 +1929,11 @@ export default function App() {
               </Section>
             </Fragment>
           ) : null}
-        </Fragment>
-      ) : null}
-
           {so === "versions" ? (
             <Section heading={x(["Versions", "גרסאות"])} caption={x(["What changed in each version of this site, newest first. Each version number is the number of its pull request.", "מה השתנה בכל גרסה של האתר, מהחדשה לישנה. מספר כל גרסה הוא מספר בקשת המיזוג שלה."])}>
               <div dir={dir} style={{ display: "grid", gap: 12 }}>
                 {VERSIONS.map((v) => (
-                  <div key={v.v} id={v.v} style={{ border: `1px solid ${t.border.default}`, borderInlineStart: `5px solid ${v.v === SITE_VERSION ? C.confirmed : C.pending}`, borderRadius: 12, padding: "12px 14px" }}>
+                  <div key={v.v} id={v.v} className="static-card" style={{ border: `1px solid ${t.border.default}`, borderInlineStart: `5px solid ${v.v === SITE_VERSION ? C.confirmed : C.pending}`, borderRadius: 12, padding: "12px 14px" }}>
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "baseline" }}>
                       <span style={{ ...t.font.body1, fontWeight: 600, color: t.text.primary }}>{v.v}</span>
                       <span style={{ ...t.font.caption, color: t.text.secondary }}>{x(v.date)}</span>
@@ -1663,7 +1947,8 @@ export default function App() {
               </div>
             </Section>
           ) : null}
-      {tabBar}
+        </Fragment>
+      ) : null}
     </Page>
     </LangContext.Provider>
   );

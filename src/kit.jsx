@@ -34,28 +34,88 @@ export function resolveMedia(src) {
   return MEDIA[name] || { thumb: src, web: src, original: src, w: 4, h: 5 };
 }
 
-export function Page({ title, summary, children }) {
+export function useNarrow(query = "(max-width: 860px)") {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const update = () => setNarrow(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return narrow;
+}
+
+export function SiteHeader({ he, lang, tab, tabs, onLang, onTab, hrefFor }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { setOpen(false); }, [tab, lang]);
+  const home = buildPath({ lang, tab: "home", tz: "life", ra: "about", so: "records" });
+  return (
+    <header className="site-header">
+      <div className="site-header-inner">
+        <a className="brand" href={home} onClick={(event) => { event.preventDefault(); onTab("home"); }}>
+          <span className="brand-kicker">{he ? "היסטוריה משפחתית" : "A family history"}</span>
+          <span className="brand-name">{he ? "משפחת גולדבלום" : "The Goldblum family"}</span>
+        </a>
+        <div className="header-tools">
+          <div className="lang-switch" role="group" aria-label={he ? "שפה" : "Language"}>
+            <button type="button" aria-pressed={lang === "en"} onClick={() => onLang("en")}>English</button>
+            <button type="button" aria-pressed={lang === "he"} onClick={() => onLang("he")}>עברית</button>
+          </div>
+          <button type="button" className="menu-btn" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((value) => !value)}>
+            {open ? (he ? "סגירה" : "Close") : (he ? "תפריט" : "Menu")}
+          </button>
+        </div>
+      </div>
+      <nav id="site-nav" className={`site-nav${open ? " open" : ""}`} aria-label={he ? "מדורי האתר" : "Site sections"}>
+        <div className="site-nav-inner">
+          {tabs.map((item) => {
+            const on = item.key === tab;
+            return (
+              <a
+                key={item.key}
+                className="nav-link"
+                href={hrefFor(item.key)}
+                aria-current={on ? "page" : undefined}
+                onClick={(event) => { event.preventDefault(); onTab(item.key); setOpen(false); }}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+export function Page({ title, summary, children, top, hideMast }) {
   const { he } = useContext(LangContext);
   const bits = String(title).split(" · ").map((part) => part.trim()).filter(Boolean);
   const ordered = he ? [...bits].reverse() : bits;
   return (
-    <div className="page">
+    <div className="site">
       <a className="skip" href="#content">{he ? "דילוג לתוכן" : "Skip to content"}</a>
-      <header className="mast">
-        <p className="eyebrow">{he ? "היסטוריה משפחתית" : "A family history"}</p>
-        <h1>
-          {ordered.map((part) => {
-            const hebrew = /[\u0590-\u05FF]/.test(part);
-            return <span key={part} dir={hebrew ? "rtl" : "ltr"} lang={hebrew ? "he" : "en"}>{part}</span>;
-          })}
-        </h1>
-        {summary ? <p className="summary">{summary}</p> : null}
-      </header>
-      <main id="content">{children}</main>
-      <footer className="colophon">
-        <p>{he ? "משפחת גולדבלום. כל עובדה מובאת עם מקור ועם מידת הוודאות שלה." : "The Goldblum family. Each fact is given with its source and with how sure it is."}</p>
-        <p className="version"><a href={buildPath({ lang: he ? "he" : "en", tab: "sources", tz: "life", ra: "about", so: "versions" })}>{he ? "גרסה v3 · מה השתנה" : "Version v3 · what changed"}</a></p>
-      </footer>
+      {top}
+      <div className={`page${hideMast ? " feature" : ""}`}>
+        {hideMast ? null : (
+        <header className="mast">
+          <p className="eyebrow">{he ? "היסטוריה משפחתית" : "A family history"}</p>
+          <h1>
+            {ordered.map((part) => {
+              const hebrew = /[\u0590-\u05FF]/.test(part);
+              return <span key={part} dir={hebrew ? "rtl" : "ltr"} lang={hebrew ? "he" : "en"}>{part}</span>;
+            })}
+          </h1>
+          {summary ? <p className="summary">{summary}</p> : null}
+        </header>
+        )}
+        <main id="content">{children}</main>
+        <footer className="colophon">
+          <p>{he ? "משפחת גולדבלום. כל עובדה מובאת עם מקור ועם מידת הוודאות שלה." : "The Goldblum family. Each fact is given with its source and with how sure it is."}</p>
+          <p className="version"><a href={buildPath({ lang: he ? "he" : "en", tab: "sources", tz: "life", ra: "about", so: "versions" })}>{he ? "גרסה v4" : "Version v4"}</a></p>
+        </footer>
+      </div>
     </div>
   );
 }
@@ -233,19 +293,68 @@ export function Image({ src, alt, ratio = "4/5", fit = "contain", large = false 
   );
 }
 
-export function Lightbox({ title, kicker, caption, src, alt, ratio, sourceHref, sourceLabel, sourceSite, onClose, onPrev, onNext, labels }) {
-  const media = resolveMedia(src);
+function useLockBody(active) {
+  useEffect(() => {
+    if (!active) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [active]);
+}
+
+export function Sheet({ title, onClose, children, closeLabel }) {
   const closeRef = useRef(null);
-  const [width, height] = String(ratio || "4/5").split("/").map((part) => Number(part) || 1);
+  useLockBody(true);
   useEffect(() => {
     const previous = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (event) => { if (event.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      if (previous && previous.focus) previous.focus();
+    };
+  }, [onClose]);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <div className="sheet" role="presentation" onClick={onClose}>
+      <div className="sheet-panel" role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
+        <div className="sheet-handle" aria-hidden="true" />
+        <div className="lightbox-bar">
+          <button ref={closeRef} type="button" className="btn primary" onClick={onClose}>{closeLabel}</button>
+        </div>
+        {title ? <h2>{title}</h2> : null}
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export function Lightbox({ title, kicker, caption, src, alt, ratio, sourceHref, sourceLabel, sourceSite, onClose, onPrev, onNext, labels, translation }) {
+  const media = resolveMedia(src);
+  const closeRef = useRef(null);
+  const stageRef = useRef(null);
+  const [width, height] = String(ratio || "4/5").split("/").map((part) => Number(part) || 1);
+  const [scale, setScale] = useState(1);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [pane, setPane] = useState("scan");
+  const drag = useRef(null);
+  useLockBody(true);
+  useEffect(() => {
+    setScale(1);
+    setOffset({ x: 0, y: 0 });
+    setPane("scan");
+  }, [src]);
+  useEffect(() => {
+    const previous = document.activeElement;
     closeRef.current?.focus();
     const onKey = (event) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowLeft") (document.documentElement.dir === "rtl" ? onNext : onPrev)?.();
       if (event.key === "ArrowRight") (document.documentElement.dir === "rtl" ? onPrev : onNext)?.();
+      if (event.key === "+" || event.key === "=") setScale((value) => Math.min(4, value + 0.25));
+      if (event.key === "-") setScale((value) => Math.max(1, value - 0.25));
       if (event.key !== "Tab") return;
       const root = closeRef.current?.closest("[role='dialog']");
       if (!root) return;
@@ -263,12 +372,12 @@ export function Lightbox({ title, kicker, caption, src, alt, ratio, sourceHref, 
     };
     document.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKey);
       if (previous && previous.focus) previous.focus();
     };
   }, [onClose, onPrev, onNext, src]);
   if (typeof document === "undefined") return null;
+  const zoomBy = (delta) => setScale((value) => Math.min(4, Math.max(1, value + delta)));
   return createPortal(
     <div className="lightbox" role="presentation" onClick={onClose}>
       <div
@@ -286,9 +395,51 @@ export function Lightbox({ title, kicker, caption, src, alt, ratio, sourceHref, 
         </div>
         <p className="kicker">{kicker}</p>
         <h2>{title}</h2>
-        <div className="lightbox-figure" style={{ aspectRatio: `${width} / ${height}` }}>
-          <img src={media.web} alt={alt || title} width={media.w} height={media.h} />
-        </div>
+        {translation ? (
+          <div className="reader-tabs" role="group">
+            <button type="button" className="btn" aria-pressed={pane === "scan"} onClick={() => setPane("scan")}>{labels.scan || "Scan"}</button>
+            <button type="button" className="btn" aria-pressed={pane === "translation"} onClick={() => setPane("translation")}>{labels.translation || "Translation"}</button>
+          </div>
+        ) : null}
+        {pane === "translation" && translation ? (
+          <div className="inline-detail">{translation}</div>
+        ) : (
+          <>
+            <div className="zoom-tools">
+              <button type="button" className="btn" onClick={() => zoomBy(0.25)}>{labels.zoomIn || "Zoom in"}</button>
+              <button type="button" className="btn" onClick={() => zoomBy(-0.25)} disabled={scale <= 1}>{labels.zoomOut || "Zoom out"}</button>
+              <button type="button" className="btn" onClick={() => { setScale(1); setOffset({ x: 0, y: 0 }); }}>{labels.zoomReset || "Reset zoom"}</button>
+            </div>
+            <div
+              ref={stageRef}
+              className="lightbox-stage"
+              style={{ aspectRatio: `${width} / ${height}` }}
+              onWheel={(event) => {
+                event.preventDefault();
+                zoomBy(event.deltaY < 0 ? 0.15 : -0.15);
+              }}
+              onPointerDown={(event) => {
+                if (scale <= 1) return;
+                drag.current = { x: event.clientX - offset.x, y: event.clientY - offset.y };
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerMove={(event) => {
+                if (!drag.current) return;
+                setOffset({ x: event.clientX - drag.current.x, y: event.clientY - drag.current.y });
+              }}
+              onPointerUp={() => { drag.current = null; }}
+            >
+              <img
+                src={media.web}
+                alt={alt || title}
+                width={media.w}
+                height={media.h}
+                draggable={false}
+                style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})` }}
+              />
+            </div>
+          </>
+        )}
         {caption ? <p className="prose">{caption}</p> : null}
         {sourceHref ? (
           <p className="source-line">
