@@ -683,20 +683,20 @@ const TODO: { tx: B; done: boolean; m?: B }[] = [
 const ZAG_REQ = lk(["Judenrat support request T64864, Kalma Guterman, Modrzejowska 31, Oct 1940", "בקשת תמיכה ליודנראט T64864, קלמה גוטרמן, מוג'ז'יובסקה 31, אוקטובר 1940"], ["Zagłębie Records · Sosnowiec", "Zagłębie Records · סוסנוביץ"], "https://zaglebie-records.pages.dev/sosnowiec/requests/?lang=en#/d/T64864", ["Support request T64864", "בקשת תמיכה T64864"]);
 const ZAG_LIST = lk(["Środula transfer list no. 12, Feb 1943, rows 149–153", "רשימת ההעברה לשרדולה מס' 12, פברואר 1943, שורות 149–153"], ["Zagłębie Records · Sosnowiec", "Zagłębie Records · סוסנוביץ"], "https://zaglebie-records.pages.dev/sosnowiec/lists/?lang=en#/l/I-12", ["Transfer list no. 12", "רשימת העברה מס' 12"]);
 
-const SITE_VERSION = "v1.2";
-const VERSIONS: { v: string; date: B; commit: string; title: B; items: B[] }[] = [
-  { v: "v1.2", date: ["21 Dec 2026", "21 בדצמבר 2026"], commit: "", title: ["Rachel’s birth family in Sosnowiec", "משפחת המוצא של רחל בסוסנוביץ"], items: [
+const SITE_VERSION = "v3";
+const VERSIONS: { v: string; date: B; pr: number; title: B; items: B[] }[] = [
+  { v: "v3", date: ["21 Dec 2026", "21 בדצמבר 2026"], pr: 3, title: ["Sosnowiec wartime records, 1940 letter translation, and a versions page", "רישומים מסוסנוביץ בזמן המלחמה, תרגום המכתב מ־1940, ודף גרסאות"], items: [
     ["New section ‘Wartime Sosnowiec records, 1940–1943’ under Rachel → Her family: the October 1940 Judenrat support request T64864 (home at Modrzejowska 31, Kalman’s shoe shop at Modrzejowska 29, his wife Malka and three minor children) and the February 1943 Środula ghetto transfer list no. 12 (all five moved to Stefana Okrzei 50), with a table of the five rows.", "מדור חדש ‘רישומים מסוסנוביץ בזמן המלחמה, 1940–1943’ תחת רחל ← משפחתה: בקשת התמיכה ליודנראט T64864 מאוקטובר 1940 (הבית במוג'ז'יובסקה 31, חנות הנעליים של קלמן במוג'ז'יובסקה 29, אשתו מלכה ושלושה ילדים קטינים) ורשימת ההעברה לגטו שרדולה מס' 12 מפברואר 1943 (חמשתם הועברו לסטפנה אוקז'יי 50), עם טבלה של חמש השורות."],
     ["Three scans added to Documents: the front of the 1940 support request (folio 211), its handwritten reverse (folio 212), and page 7 of the 1943 transfer list.", "שלוש סריקות נוספו למסמכים: חזית בקשת התמיכה מ־1940 (דף 211), הגב בכתב יד שלה (דף 212), ועמוד 7 של רשימת ההעברה מ־1943."],
     ["A translation of the 1940 letter, front and reverse, is given in English and in Hebrew on Rachel’s family page.", "תרגום המכתב מ־1940, החזית והגב, ניתן באנגלית ובעברית בדף משפחתה של רחל."],
     ["Where sources differ: new entries for Rachel’s birth year (1920 on the 1943 list, 1923 on her postwar cards) and for the birth dates and places of Kalman and Malka; the entries on Kalman’s death and on Malka’s relationship to Rachel now cite the new records. Nothing is resolved.", "היכן המקורות חלוקים: רשומות חדשות לשנת הלידה של רחל (1920 ברשימת 1943, 1923 בכרטיסים שלה מאחרי המלחמה) ולתאריכי ומקומות הלידה של קלמן ומלכה; הרשומות על מותו של קלמן ועל הקרבה בין מלכה לרחל מציינות כעת את הרישומים החדשים. דבר לא הוכרע."],
     ["This Versions page and the version link in the footer were added.", "נוספו דף הגרסאות הזה והקישור לגרסה בתחתית הדף."],
   ] },
-  { v: "v1.1", date: ["10 Dec 2026", "10 בדצמבר 2026"], commit: "4ef5ceb", title: ["Tzvi’s birth date: 23 September 1923", "תאריך הלידה של צבי: 23 בספטמבר 1923"], items: [
+  { v: "v2", date: ["10 Dec 2026", "10 בדצמבר 2026"], pr: 2, title: ["Tzvi's birth date: 23 September 1923", "תאריך הלידה של צבי: 23 בספטמבר 1923"], items: [
     ["Tzvi’s birth date is given as 23 September 1923 throughout, confirmed by the family, as he says in the transcript of his 2006 testimony. The earlier version gave 23 October 1923 from the Yad Vashem registration and catalogue; that date is still noted where the sources differ.", "תאריך הלידה של צבי מופיע בכל האתר כ־23 בספטמבר 1923, כפי שאישרה המשפחה וכפי שהוא אומר בתמלול עדותו מ־2006. בגרסה הקודמת הופיע 23 באוקטובר 1923 לפי רישום הניצולים וכרטיס הקטלוג ביד ושם; תאריך זה עדיין מצוין במקום שבו המקורות חלוקים."],
     ["The open question about his birthday was removed from the questions for the family.", "השאלה הפתוחה על יום הולדתו הוסרה מהשאלות למשפחה."],
   ] },
-  { v: "v1.0", date: ["6 Dec 2026", "6 בדצמבר 2026"], commit: "1823db7", title: ["First publication", "פרסום ראשון"], items: [
+  { v: "v1", date: ["6 Dec 2026", "6 בדצמבר 2026"], pr: 1, title: ["Publish the bilingual Goldblum family history site", "פרסום האתר הדו־לשוני לתולדות משפחת גולדבלום"], items: [
     ["The bilingual English and Hebrew site for Tzvi Hirsh (Henek) Goldblum and Rachel Goldblum, née Guterman: home, Tzvi, Rachel, family tree, timeline, and sources with records, documents, where sources differ, and to do and questions.", "האתר הדו־לשוני, באנגלית ובעברית, על צבי הירש (הנק) גולדבלום ורחל גולדבלום לבית גוטרמן: בית, צבי, רחל, עץ המשפחה, ציר הזמן, ומקורות עם רישומים, מסמכים, היכן המקורות חלוקים, ומשימות ושאלות."],
     ["Archival scans from Yad Vashem and the Arolsen Archives, with a viewer to enlarge them.", "סריקות ארכיוניות מיד ושם ומארכיון ארולסן, עם תצוגה להגדלה."],
   ] },
@@ -1646,7 +1646,7 @@ export default function App() {
       ) : null}
 
           {so === "versions" ? (
-            <Section heading={x(["Versions", "גרסאות"])} caption={x(["What changed in each version of this site, newest first.", "מה השתנה בכל גרסה של האתר, מהחדשה לישנה."])}>
+            <Section heading={x(["Versions", "גרסאות"])} caption={x(["What changed in each version of this site, newest first. Each version number is the number of its pull request.", "מה השתנה בכל גרסה של האתר, מהחדשה לישנה. מספר כל גרסה הוא מספר בקשת המיזוג שלה."])}>
               <div dir={dir} style={{ display: "grid", gap: 12 }}>
                 {VERSIONS.map((v) => (
                   <div key={v.v} id={v.v} style={{ border: `1px solid ${t.border.default}`, borderInlineStart: `5px solid ${v.v === SITE_VERSION ? C.confirmed : C.pending}`, borderRadius: 12, padding: "12px 14px" }}>
@@ -1657,7 +1657,7 @@ export default function App() {
                     </div>
                     <div style={{ ...t.font.body2, fontWeight: 600, color: t.text.primary, marginTop: 4 }}>{x(v.title)}</div>
                     {ul(v.items)}
-                    {v.commit ? <div style={{ ...t.font.caption, color: t.text.tertiary, marginTop: 6 }}><a href={"https://github.com/gidonstudinski/goldblum-family/commit/" + v.commit} target="_blank" rel="noreferrer" style={{ color: t.text.accent }}>{x(["Git commit ", "קומיט ב־Git "]) + v.commit}</a></div> : null}
+                    <div style={{ ...t.font.caption, color: t.text.tertiary, marginTop: 6 }}><a href={"https://github.com/gidonstudinski/goldblum-family/pull/" + v.pr} target="_blank" rel="noreferrer" style={{ color: t.text.accent }}>{x(["Pull request #", "בקשת המיזוג מס' "]) + v.pr}</a></div>
                   </div>
                 ))}
               </div>
