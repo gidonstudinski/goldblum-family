@@ -129,13 +129,14 @@ const JG_VILNA = lk(["JDC Vilna refugee list, via JewishGen: Wólf Ber Goldblum,
 const JRI_MON = lk(["JRI-Poland index: Monitor Polski 143/5/1946, Sosnowiec District Court (Sąd Okręgowy w Sosnowcu) notice concerning Ruchla Guterman", "אינדקס JRI-Poland: Monitor Polski 143/5/1946, הודעת בית המשפט המחוזי בסוסנוביץ (Sąd Okręgowy w Sosnowcu) בעניין Ruchla Guterman"], SITE.jri, JRIDB, ["Monitor Polski 1946: Ruchla Guterman", "Monitor Polski 1946: Ruchla Guterman"]);
 const JRI_LIPNO = lk(["JRI-Poland: Lipno search for Goldblum and Hershkorn", "JRI-Poland: חיפוש גולדבלום והרשקורן בליפנו"], SITE.jri, JRIDB);
 
-type Tab = "home" | "tzvi" | "rachel" | "tree" | "timeline" | "sources";
+type Tab = "home" | "tzvi" | "rachel" | "tree" | "timeline" | "map" | "sources";
 const TABS: { key: Tab; l: B; col: string }[] = [
   { key: "home", l: ["Home", "בית"], col: C.goldblum },
   { key: "tzvi", l: ["Tzvi", "צבי"], col: C.goldblum },
   { key: "rachel", l: ["Rachel", "רחל"], col: C.guterman },
   { key: "tree", l: ["Family tree", "עץ המשפחה"], col: C.next },
   { key: "timeline", l: ["Timeline", "ציר הזמן"], col: C.ghetto },
+  { key: "map", l: ["Map", "מפה"], col: C.israel },
   { key: "sources", l: ["Documents & sources", "מסמכים ומקורות"], col: C.confirmed },
 ];
 
@@ -806,7 +807,7 @@ export default function App() {
   const [libEra, setLibEra] = useState<string>("all");
   const [treeOpen, setTreeOpen] = useState<boolean>(false);
   const [portrait, setPortrait] = useState<boolean>(false);
-  const [mapKey, setMapKey] = useState<string>("lipno");
+  const [mapKey, setMapKey] = useState<string>("");
   const [openEvent, setOpenEvent] = useState<string>("");
   const [folio, setFolio] = useState<string>("zag-t64864");
   const [spreadPane, setSpreadPane] = useState<string>("scan");
@@ -1148,14 +1149,14 @@ export default function App() {
     israel: { dates: ["From 1949", "מ־1949"], text: ["Came to Israel in 1949 with his wife and daughter, who by the family account was Bela.", "עלה לישראל ב־1949 עם אשתו ובתו, שלפי המשפחה הייתה בלה."], tab: "timeline" },
   };
   const mapPlace = mapCopy[mapKey] || mapCopy.lipno;
-  const mapStory = (
+  const mapStory = mapKey ? (
     <div>
       <p className="kicker">{x(mapPlace.dates)}</p>
       <h3>{mapKey === "goslar" ? x(["Goslar", "גוסלר"]) : x(PL(mapKey))}</h3>
       <p>{x(mapPlace.text)}</p>
       <button type="button" className="btn primary" onClick={() => go(mapPlace.tab)}>{x(["Open this chapter", "לפרק הזה"])}</button>
     </div>
-  );
+  ) : null;
   const spreadDocs = ["zag-t64864", "zag-t64864-rev", "zag-srodula-12"].map((id) => {
     const doc = DOCS.find((d) => d.id === id)!;
     return { id: doc.id, src: doc.src, title: x(doc.t), short: x(doc.short), by: x(doc.by), caption: x(doc.cap) };
@@ -1217,7 +1218,7 @@ export default function App() {
             <blockquote>{x(QUOTES[0])}</blockquote>
             <cite>{x(["Tzvi Goldblum, Chapters of Horror, Sefer Lipno (1988)", "צבי גולדבלום, 'פרקי אימה', ספר ליפנו (1988)"])}</cite>
           </div>
-          <Section heading={x(["The route", "המסלול"])} caption={x(["Choose a stop. The Google map moves to that place, and its story opens beside the map on a wide screen and directly beneath it on a phone.", "בחרו תחנה. מפת Google עוברת לאותו מקום, וסיפורו נפתח ליד המפה במסך רחב ומיד מתחתיה בטלפון."])}>
+          <Section heading={x(["The route", "המסלול"])} caption={x(["The map opens on every station. Choose a station to zoom in, or show all stations again.", "המפה נפתחת על כל התחנות. בחרו תחנה כדי להתקרב, או הציגו שוב את כל התחנות."])}>
             <RouteMap he={he} selected={mapKey} onSelect={(key: string) => setMapKey(key)} story={mapStory} />
           </Section>
           <Section heading={x(["Our grandparents", "סבא וסבתא"])}>
@@ -1715,10 +1716,16 @@ export default function App() {
         </Fragment>
       ) : null}
 
+      {tab === "map" ? (
+        <Section heading={x(["The route", "המסלול"])} caption={x(["Every station is on the map at the start. Choose a marker or a station to zoom in. Show all stations brings the whole journey back.", "כל התחנות מופיעות במפה כבר בהתחלה. בחרו סימון או תחנה כדי להתקרב. הצגת כל התחנות מחזירה את המסלול כולו."])}>
+          <RouteMap he={he} selected={mapKey} onSelect={(key: string) => setMapKey(key)} story={mapStory} />
+        </Section>
+      ) : null}
+
       {tab === "timeline" ? (
         <Fragment>
-          <Section heading={x(["Routes", "מסלולים"])} caption={x(["Choose a stop to move the Google map and filter the timeline. The place card opens beside the map, and directly beneath it on a phone.", "בחרו תחנה כדי להזיז את מפת Google ולסנן את ציר הזמן. כרטיס המקום נפתח ליד המפה, ומיד מתחתיה בטלפון."])}>
-            <RouteMap he={he} selected={mapKey} onSelect={(key: string) => { setMapKey(key); if (key !== "goslar") setPlace(key); }} story={mapStory} />
+          <Section heading={x(["Routes", "מסלולים"])} caption={x(["The map opens on every station. Choose a station to zoom in and filter the timeline.", "המפה נפתחת על כל התחנות. בחרו תחנה כדי להתקרב ולסנן את ציר הזמן."])}>
+            <RouteMap he={he} selected={mapKey} onSelect={(key: string) => { setMapKey(key); if (!key) setPlace("all"); else if (key !== "goslar") setPlace(key); }} story={mapStory} />
             <div style={{ display: "grid", gap: 16, marginTop: 16 }}>
               {routeStrip(["Tzvi's path", "דרכו של צבי"], C.goldblum, ROUTE)}
               {routeStrip(["Rachel's path", "דרכה של רחל"], C.guterman, RACHEL_ROUTE)}

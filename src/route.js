@@ -3,7 +3,7 @@ import config from "../site.config.json" with { type: "json" };
 const envBase = typeof process !== "undefined" && process.env ? process.env.SITE_BASE : undefined;
 export const DEFAULT_BASE = (envBase ?? config.base).replace(/\/$/, "");
 
-const TABS = ["home", "tzvi", "rachel", "tree", "timeline", "sources"];
+const TABS = ["home", "tzvi", "rachel", "tree", "timeline", "map", "sources"];
 
 export function siteBase() {
   if (typeof document !== "undefined") {
@@ -54,6 +54,7 @@ export function routeTitle(route, he) {
     rachel: ["Rachel", "רחל"],
     tree: ["Family tree", "עץ המשפחה"],
     timeline: ["Timeline", "ציר הזמן"],
+    map: ["Map", "מפה"],
     sources: ["Documents & sources", "מסמכים ומקורות"],
   };
   const pair = names[route.tab] || names.home;

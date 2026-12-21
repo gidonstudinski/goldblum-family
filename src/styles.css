@@ -1,3 +1,4 @@
+@import "leaflet/dist/leaflet.css";
 @import "@fontsource/literata/latin-400.css";
 @import "@fontsource/literata/latin-500.css";
 @import "@fontsource/literata/latin-600.css";
@@ -1019,12 +1020,70 @@ html[lang="he"] .hero-kicker { letter-spacing: 0.04em; text-transform: none; }
   overflow: hidden;
 }
 
-.map-embed {
+.map-canvas {
   display: block;
   width: 100%;
-  height: 420px;
-  border: 0;
+  height: 460px;
   background: #e7eff7;
+}
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.82rem;
+  color: var(--text-2);
+}
+
+.swatch {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+}
+.swatch.tzvi { background: #365f8a; }
+.swatch.rachel { background: #b05b46; }
+
+.station-pin {
+  background: transparent;
+  border: 0;
+}
+
+.station-pin span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #365f8a;
+  color: #f5f8fb;
+  border: 2px solid #f5f8fb;
+  font: 700 0.78rem/1 var(--sans);
+  box-shadow: 0 2px 8px rgba(22, 33, 48, 0.28);
+}
+
+.station-pin.rachel span { background: #b05b46; }
+
+.station-pin.shared span {
+  width: 46px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #365f8a 50%, #b05b46 50%);
+  font-size: 0.7rem;
+}
+
+.station-pin.on span {
+  background: #182638;
+  outline: 3px solid #8cb4dc;
 }
 
 .map-actions {
@@ -1189,7 +1248,7 @@ html[lang="he"] .gen-label { letter-spacing: 0; text-transform: none; }
 
 @media (max-width: 860px) {
   .hero, .map-stage, .spread-grid, .chapter-guide { grid-template-columns: 1fr; }
-  .map-embed { height: 280px; }
+  .map-canvas { height: 320px; }
   .hero { padding: 18px; }
   .spread-tabs { display: flex; }
   .spread-grid.pane-scan .spread-text { display: none; }

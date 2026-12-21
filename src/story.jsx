@@ -92,12 +92,12 @@ function RouteStrip({ he, title, keys, tone, selected, onSelect }) {
     <div className={"route-seq " + tone}>
       <p className="route-seq-title">{title}</p>
       <ol>
-        {keys.map((key) => {
+        {keys.map((key, index) => {
           const place = MAP_PLACES.find((p) => p.key === key);
           return (
             <li key={key}>
               <button type="button" className="btn" aria-pressed={place.key === selected} onClick={() => onSelect(place.key)}>
-                {place.n}. {place.label[he ? 1 : 0]}
+                {index + 1}. {place.label[he ? 1 : 0]}
               </button>
             </li>
           );
@@ -107,32 +107,151 @@ function RouteStrip({ he, title, keys, tone, selected, onSelect }) {
   );
 }
 
+function keysFor(who) {
+  if (who === "tzvi") return TZVI_PATH;
+  if (who === "rachel") return RACHEL_PATH;
+  return MAP_PLACES.map((place) => place.key);
+}
+
+function routeNumber(path, key) {
+  const index = path.indexOf(key);
+  return index < 0 ? 0 : index + 1;
+}
+
+function pinLabel(key, who) {
+  const tzvi = routeNumber(TZVI_PATH, key);
+  const rachel = routeNumber(RACHEL_PATH, key);
+  if (who === "tzvi") return String(tzvi);
+  if (who === "rachel") return String(rachel);
+  if (tzvi && rachel) return tzvi + "·" + rachel;
+  return String(tzvi || rachel);
+}
+
 export function RouteMap({ he, selected, onSelect, story }) {
-  const active = MAP_PLACES.find((p) => p.key === selected) || MAP_PLACES[0];
+  const active = MAP_PLACES.find((p) => p.key === selected) || null;
+  const [who, setWho] = useState("all");
   const [spotKey, setSpotKey] = useState("");
+  const [fitTick, setFitTick] = useState(0);
   const storyRef = useRef(null);
-  const seen = useRef(false);
-  const spots = ADDRESS_SPOTS[active.key] || [];
+  const mapEl = useRef(null);
+  const mapRef = useRef(null);
+  const layerRef = useRef(null);
+  const leafletRef = useRef(null);
+  const selectRef = useRef(onSelect);
+  selectRef.current = onSelect;
+  const spots = active ? ADDRESS_SPOTS[active.key] || [] : [];
   const spot = spots.find((item) => item.key === spotKey) || null;
   const view = spot || active;
+  const visibleKeys = keysFor(who);
+
   useEffect(() => { setSpotKey(""); }, [selected]);
+
   useEffect(() => {
-    if (!seen.current) { seen.current = true; return; }
+    let cancelled = false;
+    (async () => {
+      const leaflet = await import("leaflet");
+      const L = leaflet.default || leaflet;
+      if (cancelled || !mapEl.current || mapRef.current) return;
+      leafletRef.current = L;
+      const map = L.map(mapEl.current, { scrollWheelZoom: false, attributionControl: true });
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>",
+        maxZoom: 19,
+      }).addTo(map);
+      mapRef.current = map;
+      layerRef.current = L.layerGroup().addTo(map);
+      setFitTick((n) => n + 1);
+      window.setTimeout(() => map.invalidateSize(), 80);
+    })();
+    return () => {
+      cancelled = true;
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        layerRef.current = null;
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const L = leafletRef.current;
+    const map = mapRef.current;
+    const layer = layerRef.current;
+    if (!L || !map || !layer) return;
+    layer.clearLayers();
+    const places = MAP_PLACES.filter((place) => visibleKeys.includes(place.key));
+    const draw = (keys, color) => {
+      const latlngs = keys.filter((key) => visibleKeys.includes(key)).map((key) => {
+        const place = MAP_PLACES.find((item) => item.key === key);
+        return [place.lat, place.lng];
+      });
+      if (latlngs.length > 1) L.polyline(latlngs, { color, weight: 3, opacity: 0.9 }).addTo(layer);
+    };
+    if (who !== "rachel") draw(TZVI_PATH, "#365f8a");
+    if (who !== "tzvi") draw(RACHEL_PATH, "#b05b46");
+    places.forEach((place) => {
+      const on = place.key === selected && !spot;
+      const tzviN = routeNumber(TZVI_PATH, place.key);
+      const rachelN = routeNumber(RACHEL_PATH, place.key);
+      const shared = who === "all" && tzviN && rachelN;
+      const label = pinLabel(place.key, who);
+      const tone = who === "rachel" || (!tzviN && rachelN) ? " rachel" : "";
+      const icon = L.divIcon({
+        className: "station-pin" + tone + (shared ? " shared" : "") + (on ? " on" : ""),
+        html: "<span>" + label + "</span>",
+        iconSize: shared ? [46, 30] : [30, 30],
+        iconAnchor: shared ? [23, 15] : [15, 15],
+      });
+      const marker = L.marker([place.lat, place.lng], { icon, title: place.label[he ? 1 : 0], keyboard: true });
+      const whoLine = shared
+        ? (he ? "צבי " + tzviN + " · רחל " + rachelN : "Tzvi " + tzviN + " · Rachel " + rachelN)
+        : label;
+      marker.bindPopup(
+        "<strong>" + whoLine + ". " + place.label[he ? 1 : 0] + "</strong><br>" +
+        "<a href=\"" + mapsSearchUrl(place.query) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + (he ? "מפות Google" : "Google Maps") + "</a> · " +
+        "<a href=\"" + streetViewUrl(place.lat, place.lng) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + (he ? "תצוגת רחוב" : "Street View") + "</a>"
+      );
+      marker.on("click", () => selectRef.current(place.key));
+      marker.addTo(layer);
+    });
+    if (spot) {
+      map.flyTo([spot.lat, spot.lng], spot.zoom, { duration: 0.6 });
+    } else if (active && selected) {
+      map.flyTo([active.lat, active.lng], Math.max(active.zoom, 6), { duration: 0.6 });
+    } else if (places.length) {
+      map.fitBounds(places.map((place) => [place.lat, place.lng]), { padding: [28, 28], maxZoom: 6 });
+    }
+  }, [who, selected, spotKey, he, fitTick]);
+
+  useEffect(() => {
+    if (!selected) return;
     if (window.matchMedia("(max-width: 860px)").matches) storyRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [selected, spotKey]);
-  const title = (spot ? spot.label : active.label)[he ? 1 : 0];
+
+  const showAll = () => {
+    setSpotKey("");
+    onSelect("");
+    setFitTick((n) => n + 1);
+  };
+
   return (
     <div className="map-block">
-      <div className="route-seqs">
-        <RouteStrip he={he} title={he ? "דרכו של צבי" : "Tzvi's path"} keys={TZVI_PATH} tone="tzvi" selected={active.key} onSelect={onSelect} />
-        <RouteStrip he={he} title={he ? "דרכה של רחל, ככל שהיא ידועה" : "Rachel's path, as far as it is known"} keys={RACHEL_PATH} tone="rachel" selected={active.key} onSelect={onSelect} />
+      <div className="map-toolbar">
+        <div className="map-places" role="group" aria-label={he ? "סינון לפי אדם" : "Filter by person"}>
+          {[["all", he ? "הכול" : "All"], ["tzvi", he ? "צבי" : "Tzvi"], ["rachel", he ? "רחל" : "Rachel"]].map(([value, label]) => (
+            <button key={value} type="button" className="btn" aria-pressed={who === value} onClick={() => { setWho(value); showAll(); }}>{label}</button>
+          ))}
+        </div>
+        <button type="button" className="btn primary" onClick={showAll}>{he ? "הצג את כל התחנות" : "Show all stations"}</button>
       </div>
-      <div className="map-places">
-        {MAP_PLACES.map((place) => (
-          <button key={place.key} type="button" className="btn" aria-pressed={place.key === active.key && !spot} onClick={() => onSelect(place.key)}>
-            {place.n}. {place.label[he ? 1 : 0]}
-          </button>
-        ))}
+      <div className="map-legend">
+        <span><i className="swatch tzvi" />{he ? "דרכו של צבי" : "Tzvi's route"}</span>
+        <span><i className="swatch rachel" />{he ? "דרכה של רחל, ככל שהיא ידועה" : "Rachel's route, as far as known"}</span>
+        <span>{he ? "תחנה משותפת מסומנת בשני המספרים" : "A shared stop shows both route numbers"}</span>
+      </div>
+      <div className="route-seqs">
+        {who !== "rachel" ? <RouteStrip he={he} title={he ? "דרכו של צבי" : "Tzvi's route"} keys={TZVI_PATH} tone="tzvi" selected={selected} onSelect={onSelect} /> : null}
+        {who !== "tzvi" ? <RouteStrip he={he} title={he ? "דרכה של רחל, ככל שהיא ידועה" : "Rachel's route, as far as known"} keys={RACHEL_PATH} tone="rachel" selected={selected} onSelect={onSelect} /> : null}
       </div>
       {spots.length ? (
         <div className="map-places address-places">
@@ -145,23 +264,23 @@ export function RouteMap({ he, selected, onSelect, story }) {
       ) : null}
       <div className="map-stage">
         <div className="map-frame">
-          <iframe
-            key={view.key || active.key}
-            className="map-embed"
-            title={he ? "מפת Google: " + title : "Google Map: " + title}
-            src={mapEmbedUrl(view.lat, view.lng, view.zoom, he)}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
-          />
-          <div className="map-actions">
-            <a className="map-pill" href={mapsSearchUrl(view.query)} target="_blank" rel="noopener noreferrer">{he ? "פתיחה במפות Google" : "Open in Google Maps"}</a>
-            <a className="map-pill" href={streetViewUrl(view.lat, view.lng)} target="_blank" rel="noopener noreferrer">{he ? "תצוגת רחוב" : "Google Street View"}</a>
-          </div>
+          <div ref={mapEl} className="map-canvas" role="application" aria-label={he ? "מפת המסלול של המשפחה" : "Map of the family's route"} />
+          {view ? (
+            <div className="map-actions">
+              <a className="map-pill" href={mapsSearchUrl(view.query)} target="_blank" rel="noopener noreferrer">{he ? "פתיחה במפות Google" : "Open in Google Maps"}</a>
+              <a className="map-pill" href={streetViewUrl(view.lat, view.lng)} target="_blank" rel="noopener noreferrer">{he ? "תצוגת רחוב" : "Google Street View"}</a>
+            </div>
+          ) : null}
         </div>
         <aside className="map-story" aria-live="polite" ref={storyRef}>
-          {story}
-          <MapLinks he={he} places={spot ? [{ label: spot.label, query: spot.query, lat: spot.lat, lng: spot.lng }] : PLACE_LINKS[active.key]} />
+          {selected ? story : (
+            <div>
+              <p className="kicker">{he ? "כל התחנות" : "All stations"}</p>
+              <h3>{he ? "המסלול כולו" : "The whole journey"}</h3>
+              <p>{he ? "המפה מציגה את כל התחנות יחד. בחרו תחנה כדי להתקרב אליה ולקרוא את סיפורה." : "The map shows every station together. Choose a station to zoom in and read its story."}</p>
+            </div>
+          )}
+          {selected ? <MapLinks he={he} places={spot ? [{ label: spot.label, query: spot.query, lat: spot.lat, lng: spot.lng }] : PLACE_LINKS[selected]} /> : null}
         </aside>
       </div>
     </div>
