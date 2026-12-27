@@ -7,7 +7,7 @@ import { parsePath, buildPath, routeTitle, currentHash } from "./route.js";
 import { scheduleScroll, isModifiedClick, internalUrl } from "./nav.js";
 
 type B = [string, string];
-const C = { goldblum: "#365f8a", hershkorn: "#4d7399", guterman: "#2f6478", gutermanLight: "#4d7f90", next: "#3d6d94", survived: "#1f6b45", murdered: "#8E3B46", unknown: "#4b5b6e", confirmed: "#365f8a", probable: "#4d7399", memoir: "#3d6d94", possible: "#5d7388", pending: "#4b5b6e", context: "#3d6f86", ghetto: "#365f8a", israel: "#2f5f86", family: "#2f6478" };
+const C = { goldblum: "#365f8a", hershkorn: "#4d7399", guterman: "#2f6478", gutermanLight: "#4d7f90", studinski: "#2f5d52", gerber: "#6b5340", next: "#3d6d94", survived: "#1f6b45", murdered: "#8E3B46", died: "#3d4f63", unknown: "#4b5b6e", confirmed: "#365f8a", probable: "#4d7399", memoir: "#3d6d94", possible: "#5d7388", pending: "#4b5b6e", context: "#3d6f86", ghetto: "#365f8a", israel: "#2f5f86", family: "#2f6478" };
 type Ev = "confirmed" | "probable" | "memoir" | "possible" | "pending" | "context" | "family";
 const EV_COL: Record<Ev, string> = { confirmed: C.confirmed, probable: C.probable, memoir: C.memoir, possible: C.possible, pending: C.pending, context: C.context, family: C.family };
 const EV_LABEL: Record<Ev, B> = { confirmed: ["Confirmed", "מאומת"], probable: ["Probable", "סביר"], memoir: ["Per memoir or testimony", "לפי הזיכרונות או העדות"], possible: ["Possible", "אפשרי"], pending: ["Pending", "ממתין לבדיקה"], context: ["History", "רקע היסטורי"], family: ["Family account", "לפי המשפחה"] };
@@ -48,6 +48,10 @@ const YT_SITE: B = ["Yad Vashem Hebrew · YouTube", "יד ושם בעברית ·
 const YT_URL = "https://www.youtube.com/watch?v=SbfFjg_ZES4";
 const YT = lk(["Video testimony of Tzvi Goldblum, 2:38:23, on Yad Vashem's Hebrew YouTube channel", "עדותו של צבי גולדבלום בווידאו, 2:38:23, בערוץ היוטיוב העברי של יד ושם"], YT_SITE, YT_URL, ["Full video on YouTube", "הסרטון המלא ביוטיוב"]);
 const ytAt = (s: number, t: B): Lk => lk(t, YT_SITE, YT_URL + "&t=" + s + "s");
+const YT_KIN = ytAt(4, ["Video testimony, about 0:04: relatives in Piotrków and Lipno", "עדות וידאו, בסביבות 0:04: קרובים בפיוטרקוב ובליפנו"]);
+const YT_UNCLES = ytAt(52, ["Video testimony, about 0:52: father's brothers and sister in Piotrków", "עדות וידאו, בסביבות 0:52: אחי האב ואחותו בפיוטרקוב"]);
+const ZAG_REQ = lk(["Judenrat support request T64864, Kalma Guterman, Modrzejowska 31, Oct 1940", "בקשת תמיכה ליודנראט T64864, קלמה גוטרמן, מוג'ז'יובסקה 31, אוקטובר 1940"], ["Zagłębie Records · Sosnowiec", "Zagłębie Records · סוסנוביץ"], "https://zaglebie-records.pages.dev/sosnowiec/requests/?lang=en#/d/T64864", ["Support request T64864", "בקשת תמיכה T64864"]);
+const ZAG_LIST = lk(["Środula transfer list no. 12, Feb 1943, rows 149–153", "רשימת ההעברה לשרדולה מס' 12, פברואר 1943, שורות 149–153"], ["Zagłębie Records · Sosnowiec", "Zagłębie Records · סוסנוביץ"], "https://zaglebie-records.pages.dev/sosnowiec/lists/?lang=en#/l/I-12", ["Transfer list no. 12", "רשימת העברה מס' 12"]);
 const DORA_LIB = lk(["Liberation of Dora-Mittelbau, 11 April 1945", "שחרור דורה-מיטלבאו, 11 באפריל 1945"], ["USHMM · Holocaust Encyclopedia", "USHMM · האנציקלופדיה של השואה"], "https://encyclopedia.ushmm.org/content/en/timeline-event/holocaust/1942-1945/liberation-of-dora-mittelbau");
 const REG = lk(["Survivor registration, cluster 13334233 (form 12770582)", "רישום ניצולים, אשכול 13334233 (טופס 12770582)"], SITE.yvN, YV("13334233"), ["Survivor registration", "רישום ניצולים"]);
 const SURV1 = lk(["Record 16953503: the 1999 page Tzvi filed for his sister Rakhel", "רישום 16953503: הדף שמילא צבי ב־1999 לאחותו רחל"], SITE.yvN, YV("16953503"));
@@ -106,7 +110,7 @@ const BEDZIN = lk(["Będzin memorial book, Gutman families", "ספר יזכור 
 const AHARON = pot(["Aharon Eliahu Goldblum", "אהרן אליהו גולדבלום"], "980847");
 const ARON2 = pot(["Aron / Aharon Goldblum", "אהרן גולדבלום"], "929374");
 const BELA = pot(["Bela Malka Goldblum, née Hershkorn", "בלה מלכה גולדבלום לבית הרשקורן"], "987797");
-const BELLA2 = pot(["Bella Goldblum, not yet opened", "בלה גולדבלום, טרם נפתח"], "348722");
+const BELLA2 = pot(["Bella Goldblum, filed by her son Tzvi", "בלה גולדבלום, מילא בנה צבי"], "348722");
 const BOLEK = pot(["Dov David (Bolek) Goldblum", "דב דוד (בולק) גולדבלום"], "14805638");
 const SHOSHANA = pot(["Shoshana Goldblum", "שושנה גולדבלום"], "1022533");
 const RAKHEL = pot(["Rakhel Goldblum, Tzvi's sister", "רחל גולדבלום, אחותו של צבי"], "987794");
@@ -153,7 +157,7 @@ const MEMORY: { n: B; r: B; f: B; side: "g" | "t"; possible?: boolean }[] = [
   { n: ["Kalman Guterman", "קלמן גוטרמן"], r: ["Rachel's father", "אביה של רחל"], f: ["Auschwitz, 1941", "אושוויץ, 1941"], side: "t" },
   { n: ["David Guterman", "דוד גוטרמן"], r: ["Rachel's brother, 17", "אחיה של רחל, בן 17"], f: ["Auschwitz", "אושוויץ"], side: "t" },
   { n: ["Karola Guterman", "קרולה גוטרמן"], r: ["Rachel's sister, 11", "אחותה של רחל, בת 11"], f: ["Auschwitz", "אושוויץ"], side: "t" },
-  { n: ["Malka Guterman", "מלכה גוטרמן"], r: ["Possibly Rachel's mother", "אולי אמה של רחל"], f: ["Auschwitz, 1944", "אושוויץ, 1944"], side: "t", possible: true },
+  { n: ["Malka Guterman", "מלכה גוטרמן"], r: ["Rachel's mother", "אמה של רחל"], f: ["Auschwitz, 1944", "אושוויץ, 1944"], side: "t" },
 ];
 
 const PLACES: { key: string; l: B }[] = [
@@ -282,18 +286,19 @@ const QUOTES: B[] = [
   ["Throughout the years, and until putting these words into writing, I repressed my memories and allowed them to haunt me. This is the first time I have put it all in writing.", "עד לרגע כתיבת מלים אלו, וכל אותן השנים, היה הכל אצור ומודחק בתוכי. ורק עתה העליתי את כל זה על הכתב."],
 ];
 
-type Fate = "survived" | "murdered" | "unknown" | "family";
-type Branch = "goldblum" | "hershkorn" | "guterman" | "next";
-type Person = { id: string; n: B; role: B; line: B; branch: Branch; fate: Fate; ft: B; ev: Ev; facts: B[]; recs: Lk[]; tab?: Tab; heb?: boolean };
-const FATE_COL: Record<Fate, string> = { survived: C.survived, murdered: C.murdered, unknown: C.unknown, family: C.next };
-const FATE_L: Record<Fate, B> = { survived: ["Survived", "שרדו"], murdered: ["Murdered", "נרצחו"], unknown: ["Fate not recorded", "גורל לא מתועד"], family: ["Next generation", "הדור הבא"] };
-const BR_COL: Record<Branch, string> = { goldblum: C.goldblum, hershkorn: C.hershkorn, guterman: C.guterman, next: C.next };
-const BR_L: Record<Branch, B> = { goldblum: ["Goldblum (Tzvi's family)", "גולדבלום (משפחת צבי)"], hershkorn: ["Hershkorn (Tzvi's mother's family)", "הרשקורן (משפחת אמו של צבי)"], guterman: ["Guterman (Rachel's family)", "גוטרמן (משפחת רחל)"], next: ["Next generation", "הדור הבא"] };
+type Fate = "survived" | "murdered" | "died" | "unknown" | "family";
+type Branch = "goldblum" | "hershkorn" | "guterman" | "studinski" | "gerber" | "next";
+type Person = { id: string; n: B; role: B; line: B; branch: Branch; fate: Fate; ft: B; ev: Ev; facts: B[]; recs: Lk[]; tab?: Tab; heb?: boolean; unnamed?: boolean };
+const FATE_COL: Record<Fate, string> = { survived: C.survived, murdered: C.murdered, died: C.died, unknown: C.unknown, family: C.next };
+const FATE_L: Record<Fate, B> = { survived: ["Survived", "שרדו"], murdered: ["Murdered", "נרצחו"], died: ["Died", "נפטרו"], unknown: ["Fate not recorded", "גורל לא מתועד"], family: ["Next generation", "הדור הבא"] };
+const FATE_ONE: Record<Fate, B> = { survived: ["Survived", "שרד/ה"], murdered: ["Murdered", "נרצח/ה"], died: ["Died", "נפטר/ה"], unknown: ["Fate not recorded", "גורל לא מתועד"], family: ["Next generation", "הדור הבא"] };
+const BR_COL: Record<Branch, string> = { goldblum: C.goldblum, hershkorn: C.hershkorn, guterman: C.guterman, studinski: C.studinski, gerber: C.gerber, next: C.next };
+const BR_L: Record<Branch, B> = { goldblum: ["Goldblum (Tzvi's family)", "גולדבלום (משפחת צבי)"], hershkorn: ["Hershkorn (Tzvi's mother's family)", "הרשקורן (משפחת אמו של צבי)"], guterman: ["Guterman (Rachel's family)", "גוטרמן (משפחת רחל)"], studinski: ["Studinski (Gidon's father's family)", "סטודינסקי (משפחת אביו של גדעון)"], gerber: ["Gerber (Rimona's family)", "גרבר (משפחתה של רימונה)"], next: ["Next generation", "הדור הבא"] };
 const FILED: B = ["The page was filed by Rakhel Goldblum; no relationship is shown.", "את הדף מילאה רחל גולדבלום; הקרבה לא צוינה."];
 
 const PEOPLE: Person[] = [
   { id: "hershkorn", n: ["Avraham Yitzkhak & Nikha Nakhche Hershkorn", "אברהם יצחק וניחה נחצ'ה הרשקורן"], role: ["Bela's parents, Tzvi's grandparents", "הוריה של בלה, סבו וסבתו של צבי"], line: ["Parents of Tzvi's mother", "הורי אמו של צבי"], branch: "hershkorn", fate: "unknown", ft: ["Fate not recorded", "הגורל לא מתועד"], ev: "confirmed",
-    facts: [["Named as Bela Malka Goldblum's parents on her Page of Testimony, which Tzvi filed.", "מופיעים כהוריה של בלה מלכה גולדבלום בדף העד שמילא צבי."], ["Tzvi's little sister Nikha may have been named after this grandmother, Nikha Nakhche (inference).", "ייתכן שאחותו הקטנה של צבי, ניחה, נקראה על שם סבתה ניחה נחצ'ה (הסקה)."], ["The Lipno memorial book's necrology lists 'HERSHKOREN, Yizchak, Lipno'. He may be a relative: Bela's father was Avraham Yitzkhak, but a shared name is a hint, not proof. Possible, unverified.", "רשימת הנספים בספר היזכור של ליפנו מונה את 'HERSHKOREN, Yizchak, Lipno'. ייתכן שהוא קרוב משפחה: אביה של בלה היה אברהם יצחק, אבל שם משותף הוא רמז ולא הוכחה. אפשרי, לא מאומת."]], recs: [BELA, NECRO] },
+    facts: [["Named as Bela Malka Goldblum's parents on her Page of Testimony, which Tzvi filed.", "מופיעים כהוריה של בלה מלכה גולדבלום בדף העד שמילא צבי."], ["A second page Tzvi filed for Bella Goldblum (348722) names the same parents: Avraham Yitzkhak and Nikha.", "דף שני שמילא צבי לבלה גולדבלום (348722) מציין את אותם הורים: אברהם יצחק וניחה."], ["Tzvi's little sister Nikha may have been named after this grandmother, Nikha Nakhche (inference).", "ייתכן שאחותו הקטנה של צבי, ניחה, נקראה על שם סבתה ניחה נחצ'ה (הסקה)."], ["In the 2006 testimony Tzvi says his mother's father lived with the family in Lipno, crossed the blown-up bridge with them, and died in Piotrków, buried as a religious Jew. He says he never knew either grandmother.", "בעדות מ־2006 צבי אומר שאבי אמו גר עם המשפחה בליפנו, חצה איתם את הגשר המפוצץ, ונפטר בפיוטרקוב ונקבר כיהודי דתי. הוא אומר שלא הכיר אף אחת משתי הסבתות."], ["The Lipno memorial book's necrology lists 'HERSHKOREN, Yizchak, Lipno'. He may be a relative: Bela's father was Avraham Yitzkhak, but a shared name is a hint, not proof. Possible, unverified.", "רשימת הנספים בספר היזכור של ליפנו מונה את 'HERSHKOREN, Yizchak, Lipno'. ייתכן שהוא קרוב משפחה: אביה של בלה היה אברהם יצחק, אבל שם משותף הוא רמז ולא הוכחה. אפשרי, לא מאומת."]], recs: [BELA, BELLA2, NECRO, YT] },
   { id: "gutgp", n: ["Yosef 'Khersh' & Sara Guterman", "יוסף (Khersh) ושרה גוטרמן"], role: ["Kalman's parents, Rachel's grandparents", "הוריו של קלמן, סבה וסבתה של רחל"], line: ["Sosnowiec family", "משפחה מסוסנוביץ"], branch: "guterman", fate: "unknown", ft: ["Fate not recorded", "הגורל לא מתועד"], ev: "confirmed",
     facts: [["Named as Kalman Guterman's parents on the Page of Testimony that Rachel filed for her father.", "מופיעים כהוריו של קלמן גוטרמן בדף העד שמילאה רחל לאביה."]], recs: [KALMAN] },
   { id: "aharon", n: ["Aharon Eliahu Goldblum", "אהרן אליהו גולדבלום"], role: ["Tzvi's father", "אביו של צבי"], line: ["Age 50 · Treblinka 1942", "בן 50 · טרבלינקה 1942"], branch: "goldblum", fate: "murdered", ft: ["Murdered at Treblinka, 1942", "נרצח בטרבלינקה, 1942"], ev: "confirmed",
@@ -303,30 +308,34 @@ const PEOPLE: Person[] = [
       ["Tzvi's memoir calls his father a watchmaker. A prewar Lipno directory lists a watchmaker 'Goldblum E.' on Płocka Street; 'E.' could be Eliahu, but that is a guess.", "בזיכרונותיו צבי מתאר את אביו כשען. במדריך העסקים של ליפנו מלפני המלחמה רשום שען 'Goldblum E.' ברחוב פלוצקה; ייתכן ש־E. הוא אליהו, אבל זו השערה."],
       ["Probable birth record: a JRI-Poland index lists the birth of an Aron Eliiasz Goldblum in Piotrków Trybunalski in 1893 (akta 106); the index does not show parents. The name and town fit, and age 50 in 1942 points to about 1892, so this is the first estimate of his birth year. Ordering the scan of akta 106 should name his parents.", "רישום לידה סביר: באינדקס JRI-Poland רשומה לידת Aron Eliiasz Goldblum בפיוטרקוב טריבונלסקי ב־1893 (אקט 106); האינדקס אינו מציג הורים. השם והעיר מתאימים, וגיל 50 ב־1942 מצביע על שנת לידה בסביבות 1892, ולכן זו ההערכה הראשונה לשנת לידתו. הזמנת סריקה של אקט 106 אמורה לגלות את שמות הוריו."],
     ], recs: [AHARON, ARON2, JRI_ARON, MEM_EN, BUSINESS] },
-  { id: "bela", n: ["Bela Malka Goldblum, née Hershkorn", "בלה מלכה גולדבלום לבית הרשקורן"], role: ["Tzvi's mother", "אמו של צבי"], line: ["Age 42 · Treblinka 1942", "בת 42 · טרבלינקה 1942"], branch: "goldblum", fate: "murdered", ft: ["Murdered at Treblinka, 1942", "נרצחה בטרבלינקה, 1942"], ev: "confirmed",
+  { id: "bela", n: ["Bela Malka Goldblum, née Hershkorn", "בלה מלכה גולדבלום לבית הרשקורן"], role: ["Tzvi's mother", "אמו של צבי"], line: ["b. 1890 Lipno · murdered 1942", "ילידת 1890 בליפנו · נרצחה 1942"], branch: "goldblum", fate: "murdered", ft: ["Murdered in 1942: Treblinka on one page, Auschwitz on the other", "נרצחה ב־1942: טרבלינקה בדף אחד, אושוויץ בדף השני"], ev: "confirmed",
     facts: [
-      ["Born in Lipno; a housewife. Parents Avraham Yitzkhak and Nikha Nakhche. The page was filed by her son.", "ילידת ליפנו; עקרת בית. הוריה אברהם יצחק וניחה נחצ'ה. את הדף מילא בנה."],
-      ["Her wartime place is listed as Piotrewicze, Nowogrodek, which does not match the family's path through Piotrków.", "מקומה במלחמה רשום כ־Piotrewicze, נובוגרודק, וזה אינו תואם את דרכה של המשפחה דרך פיוטרקוב."],
+      ["Born in Lipno; a housewife. Parents Avraham Yitzkhak and Nikha Nakhche. The page was filed by her son. Age 42 in 1942 on page 987797.", "ילידת ליפנו; עקרת בית. הוריה אברהם יצחק וניחה נחצ'ה. את הדף מילא בנה. בת 42 ב־1942 לפי דף 987797."],
+      ["A second Page of Testimony, Yad Vashem 348722, was filed by Tzvi for Bella Goldblum: born 1890 in Lipno (written Lipna), father Avraham Yitzkhak, mother Nikha, lived in Lipno, died Auschwitz 1942. Same parents, same submitter and same town as Bela Malka, so this is treated as the same woman. Yad Vashem keeps the two pages as separate entries.", "דף עד שני, יד ושם 348722, מולא בידי צבי לבלה גולדבלום: ילידת 1890 בליפנו (נכתב Lipna), האב אברהם יצחק, האם ניחה, גרה בליפנו, מתה באושוויץ 1942. אותם הורים, אותו ממלא ואותה עיר כמו בלה מלכה, ולכן זו אותה אישה. יד ושם משאיר את שני הדפים כרשומות נפרדות."],
+      ["The birth year 1890 on 348722 does not match age 42 in 1942 on 987797, which would point to about 1900. The difference is noted, not resolved.", "שנת הלידה 1890 בדף 348722 אינה תואמת את הגיל 42 ב־1942 בדף 987797, שמצביע על שנת לידה בסביבות 1900. ההבדל מצוין, לא מוכרע."],
+      ["The two pages differ on the place of death: 987797 gives Treblinka 1942; 348722 gives Auschwitz 1942. Both years agree. The difference is noted, not resolved.", "שני הדפים חלוקים על מקום המוות: 987797 נותן טרבלינקה 1942; 348722 נותן אושוויץ 1942. השנה זהה בשניהם. ההבדל מצוין, לא מוכרע."],
+      ["Her wartime place on 987797 is listed as Piotrewicze, Nowogrodek, which does not match the family's path through Piotrków.", "מקומה במלחמה בדף 987797 רשום כ־Piotrewicze, נובוגרודק, וזה אינו תואם את דרכה של המשפחה דרך פיוטרקוב."],
       ["Other records write her name as Bela, Feiga, or 'Kela' Malka. These are likely one woman's names and spelling variants.", "ברישומים אחרים שמה נכתב בלה, פייגה או 'קלה' מלכה. כנראה שמותיה של אישה אחת וגרסאות כתיב."],
-      ["A further page for a Bella Goldblum (348722) is probably her; it has not been opened yet.", "דף נוסף על בלה גולדבלום (348722) הוא כנראה שלה; טרם נפתח."],
-    ], recs: [BELA, REG, BELLA2] },
+    ], recs: [BELA, BELLA2, REG] },
   { id: "kalman", n: ["Kalman Guterman", "קלמן גוטרמן"], role: ["Rachel's father", "אביה של רחל"], line: ["b. 1887 · Auschwitz 1941", "יליד 1887 · אושוויץ 1941"], branch: "guterman", fate: "murdered", ft: ["Murdered at Auschwitz, 1941 (per the page)", "נרצח באושוויץ, 1941 (לפי הדף)"], ev: "confirmed",
     facts: [
       ["Born 1887 in Sosnowiec; married; a shoe merchant. Parents Yosef 'Khersh' and Sara.", "יליד 1887 בסוסנוביץ; נשוי; סוחר נעליים. הוריו יוסף (Khersh) ושרה."],
       ["The page was filed by Rakhel Goldblum, who is listed as his daughter. This is the record that confirms Rachel's maiden name.", "את הדף מילאה רחל גולדבלום, הרשומה כבתו. זה הרישום שמאשר את שם הנעורים של רחל."],
       ["The large deportations from Sosnowiec began in May 1942, though some men were sent to Auschwitz for labour in 1941. The year on the page may be approximate.", "הגירושים הגדולים מסוסנוביץ החלו במאי 1942, אבל גברים אחדים נשלחו לעבודה באושוויץ כבר ב־1941. ייתכן שהשנה בדף משוערת."],
     ], recs: [KALMAN, SOS_VS] },
-  { id: "malka", n: ["Malka (Malca) Guterman", "מלכה (Malca) גוטרמן"], role: ["Possibly Rachel's mother", "אולי אמה של רחל"], line: ["b. 1890 · Auschwitz 1944", "ילידת 1890 · אושוויץ 1944"], branch: "guterman", fate: "murdered", ft: ["Died at Auschwitz, 1944", "מתה באושוויץ, 1944"], ev: "possible",
+  { id: "malka", n: ["Malka (Malca) Guterman", "מלכה (Malca) גוטרמן"], role: ["Rachel's mother", "אמה של רחל"], line: ["b. 1890 · Auschwitz 1944", "ילידת 1890 · אושוויץ 1944"], branch: "guterman", fate: "murdered", ft: ["Died at Auschwitz, 1944", "מתה באושוויץ, 1944"], ev: "confirmed",
     facts: [
-      ["Born 1890 in Chrzanów; lived in Sosnowiec; her mother is listed as Sarka, a different woman from Kalman's mother Sara.", "ילידת 1890 בחז'נוב; גרה בסוסנוביץ; אמה רשומה כסרקה (Sarka), אישה אחרת משרה, אמו של קלמן."],
-      ["The page was filed by Rakhel Goldblum. On the scan the word for how they were related is handwritten but not legible, so that Malka was Rachel's mother is still an inference.", "את הדף מילאה רחל גולדבלום, אבל הקרבה לא צוינה. ההנחה שהייתה אמה של רחל היא הסקה."],
+      ["Rachel's mother and Kalman Guterman's wife. Her maiden name is not on the page and has not been found.", "אמה של רחל ואשתו של קלמן גוטרמן. שם הנעורים שלה אינו מופיע בדף ולא נמצא."],
+      ["Born 1890 in Chrzanów on the Page of Testimony; the February 1943 Środula list gives 17 March 1895, Będzin. Lived in Sosnowiec. Her mother is listed as Sarka, a different woman from Kalman's mother Sara. Her father is not named.", "ילידת 1890 בחז'נוב לפי דף העד; רשימת שרדולה מפברואר 1943 נותנת 17 במרץ 1895, בנדין. גרה בסוסנוביץ. אמה רשומה כסרקה (Sarka), אישה אחרת משרה, אמו של קלמן. אביה אינו נקוב."],
+      ["The page was filed by Rakhel Goldblum. The handwritten relationship line (קרבת משפחה) is read as אמא, mother. On Kalman's page, filed by Rachel the same day, the same line reads בת, daughter.", "את הדף מילאה רחל גולדבלום. שורת הקרבה בכתב יד נקראת אמא. בדף של קלמן, שמילאה רחל באותו יום, אותה שורה נקראת בת."],
+      ["The October 1940 Judenrat household note on support request T64864 names Kalma Guterman's household as including 'dessen Ehefrau Malka Guterman' (his wife Malka Guterman) and three minor children.", "הערת משק הבית ליודנראט מאוקטובר 1940 בבקשת התמיכה T64864 מציינת שבמשק ביתו של קלמה גוטרמן נמצאים 'dessen Ehefrau Malka Guterman' (אשתו מלכה גוטרמן) ושלושה ילדים קטינים."],
       ["Chrzanów also appears in Tzvi's survivor registration. Whether the two are connected is not known.", "חז'נוב מופיע גם ברישום הניצולים של צבי. לא ידוע אם יש קשר."],
-    ], recs: [MALKA] },
+    ], recs: [MALKA, ZAG_REQ, ZAG_LIST] },
   { id: "bolek", n: ["Dov David (Bolek)", "דב דוד (בולק)"], role: ["Tzvi's older brother", "אחיו הגדול של צבי"], line: ["b. 1921 · Auschwitz 1942", "יליד 1921 · אושוויץ 1942"], branch: "goldblum", fate: "murdered", ft: ["Murdered at Auschwitz, 1942 (per the page)", "נרצח באושוויץ, 1942 (לפי הדף)"], ev: "confirmed",
     facts: [["Born 1921 in Lipno; a pupil. The page was filed by his brother Tzvi.", "יליד 1921 בליפנו; תלמיד. את הדף מילא אחיו צבי."], ["The memoir calls him Bulek and says he fled to Russia and was killed trying to help a friend climb onto a train. The page and the memoir differ.", "בזיכרונות הוא נקרא בולק, ונאמר שברח לרוסיה ונהרג כשניסה לעזור לחבר לעלות על רכבת. הדף והזיכרונות חלוקים."]], recs: [BOLEK, MEM_EN] },
   { id: "rakhel", n: ["Rakhel", "רחל"], role: ["Tzvi's sister", "אחותו של צבי"], line: ["Age 19 · Treblinka 1942", "בת 19 · טרבלינקה 1942"], branch: "goldblum", fate: "murdered", ft: ["Murdered at Treblinka, 1942", "נרצחה בטרבלינקה, 1942"], ev: "confirmed",
     facts: [["Age 19, single, a pupil, born in Lipno; in Piotrków.", "בת 19, רווקה, תלמידה, ילידת ליפנו; בפיוטרקוב."], ["The 1999 page Tzvi filed adds that she belonged to HaNoar HaTzioni, the Zionist Youth movement.", "בדף שמילא צבי ב־1999 נוסף שהייתה חברה בתנועת הנוער הציוני."], ["The memoir says Rachel refused to leave their parents or join the work force, and was murdered when the ghetto was liquidated.", "לפי הזיכרונות, רחל סירבה לעזוב את ההורים ולצאת לעבודת הכפייה, ונרצחה בחיסול הגטו."], ["She is a different person from Tzvi's wife, who was also named Rachel.", "היא אינה אשתו של צבי, שגם שמה היה רחל."]], recs: [RAKHEL, MEM_EN] },
-  { id: "tzvi", n: ["Tzvi Hirsh (Henek) Goldblum", "צבי הירש (הנק) גולדבלום"], role: ["Gidon's grandfather", "סבו של גדעון"], line: ["b. 23 Sep 1923 · survived", "נולד 23.9.1923 · שרד"], branch: "goldblum", fate: "survived", ft: ["Survived; liberated at Dora-Nordhausen on 28 Apr 1945", "שרד; שוחרר בדורה-נורדהאוזן ב־28 באפריל 1945"], ev: "confirmed", tab: "tzvi", heb: true,
+  { id: "tzvi", n: ["Tzvi Hirsh (Henek) Goldblum", "צבי הירש (הנק) גולדבלום"], role: ["Gidon's maternal grandfather", "סבו של גדעון מצד אמו"], line: ["b. 23 Sep 1923 · survived", "נולד 23.9.1923 · שרד"], branch: "goldblum", fate: "survived", ft: ["Survived; liberated at Dora-Nordhausen on 28 Apr 1945", "שרד; שוחרר בדורה-נורדהאוזן ב־28 באפריל 1945"], ev: "confirmed", tab: "tzvi", heb: true,
     facts: [
       ["Born in Lipno. His wartime path ran through the Piotrków ghetto, Ostrowiec, Auschwitz-Birkenau (Buna), Buchenwald and Nordhausen.", "נולד בליפנו. דרכו במלחמה עברה בגטו פיוטרקוב, אוסטרובייץ, אושוויץ-בירקנאו (בונה), בוכנוולד ונורדהאוזן."],
       ["Came to Israel on 19 Aug 1949 on the ship Anna Marie, with his wife Rachel and their daughter Bela (Israel immigrant lists, via MyHeritage).", "עלה לישראל ב־19 באוגוסט 1949 באונייה אנה מרי, עם אשתו רחל ובתם בלה (רשימות העולים לישראל, דרך MyHeritage)."],
@@ -343,9 +352,9 @@ const PEOPLE: Person[] = [
     facts: [["Age 11; born in Lipno; in the Piotrków ghetto.", "בן 11; יליד ליפנו; בגטו פיוטרקוב."], ["The 1999 page Tzvi filed calls him a pupil and a member of HaNoar HaTzioni. On the 1950s page for their father he is listed as 'Beniamin 11'.", "בדף שמילא צבי ב־1999 הוא תלמיד וחבר בנוער הציוני. בדף משנות ה־50 על אביהם הוא רשום 'בנימין 11'."], ["There are two pages. The second writes his mother as 'Kela' Malka and shows no relationship; it is probably the same boy (inference).", "יש שני דפים. בשני אמו רשומה כ'קלה' מלכה והקרבה לא צוינה; כנראה אותו ילד (הסקה)."], ["Probably the 'younger brother' in the memoir (inference).", "כנראה 'האח הצעיר' שבזיכרונות (הסקה)."]], recs: [BEN1, BEN2] },
   { id: "nikha", n: ["Nikha (Nekha, Nakhche)", "ניחה (נחה, נחצ'ה)"], role: ["Tzvi's youngest sister", "אחותו הצעירה של צבי"], line: ["Age 6 · Treblinka 1942", "בת 6 · טרבלינקה 1942"], branch: "goldblum", fate: "murdered", ft: ["Murdered at Treblinka, 1942", "נרצחה בטרבלינקה, 1942"], ev: "confirmed",
     facts: [["Age 6. The page was filed by Tzvi Goldblum (item 8914436).", "בת 6. את הדף מילא צבי גולדבלום (פריט 8914436)."], ["She may have been named after her grandmother, Nikha Nakhche Hershkorn (inference).", "ייתכן שנקראה על שם סבתה, ניחה נחצ'ה הרשקורן (הסקה)."]], recs: [NIKHA] },
-  { id: "rachel", n: ["Rachel (Rakhel) Goldblum, née Guterman", "רחל גולדבלום לבית גוטרמן"], role: ["Gidon's grandmother", "סבתו של גדעון"], line: ["From Sosnowiec · survived", "מסוסנוביץ · שרדה"], branch: "guterman", fate: "survived", ft: ["Survived; her wartime path is not yet known", "שרדה; דרכה במלחמה עדיין לא ידועה"], ev: "confirmed", tab: "rachel",
+  { id: "rachel", n: ["Rachel (Rakhel) Goldblum, née Guterman", "רחל גולדבלום לבית גוטרמן"], role: ["Gidon's maternal grandmother", "סבתו של גדעון מצד אמו"], line: ["From Sosnowiec · survived", "מסוסנוביץ · שרדה"], branch: "guterman", fate: "survived", ft: ["Survived; her wartime path is not yet known", "שרדה; דרכה במלחמה עדיין לא ידועה"], ev: "confirmed", tab: "rachel",
     facts: [
-      ["Daughter of Kalman Guterman of Sosnowiec. The family remembers the name as Guttman or Gutterman, from 'Sosnovich'; Sosnovitz is the Yiddish name of Sosnowiec.", "בתו של קלמן גוטרמן מסוסנוביץ. במשפחה זכור השם גוטמן או גוטרמן, מסוסנוביץ."],
+      ["Daughter of Kalman Guterman of Sosnowiec and of Malka Guterman. The family remembers the name as Guttman or Gutterman, from 'Sosnovich'; Sosnovitz is the Yiddish name of Sosnowiec.", "בתם של קלמן גוטרמן מסוסנוביץ ושל מלכה גוטרמן. במשפחה זכור השם גוטמן או גוטרמן, מסוסנוביץ."],
       ["Married Tzvi after the war and came to Israel with him and their daughter in 1949, arriving on 19 Aug 1949 aboard the Anna Marie (immigrant lists).", "נישאה לצבי אחרי המלחמה ועלתה איתו ועם בתם לישראל ב־1949, והגיעה ב־19 באוגוסט 1949 באונייה אנה מרי (רשימות העולים)."],
       ["Filed Pages of Testimony for her father and for Malka Guterman; her father's page also lists David and Karola as his children.", "מילאה דפי עד לאביה ולמלכה גוטרמן; בדף של אביה רשומים גם דוד וקרולה כילדיו."],
       ["Probably the Rachela Goldblum of a 1949 IRO card: born 25 May 1923 in Sosnowiec, a housewife, a family member of 'Goldblum, Henry[k]', registered on 22 Apr 1949 at '45, DPACS, Holme'.", "כנראה רחלה גולדבלום מכרטיס IRO משנת 1949: ילידת 25 במאי 1923 בסוסנוביץ, עקרת בית, בת משפחה של 'Goldblum, Henry[k]', נרשמה ב־22 באפריל 1949 ב־'45, DPACS, Holme'."],
@@ -356,8 +365,30 @@ const PEOPLE: Person[] = [
     facts: [["The 1947 Goslar list of registered Jews gives 'Goldblum Bella-Malka, 13.4.47, Goslar', at Gundenstr. 1 with Rachela (confirmed). The family remembers her as born in the DP camp; the list names Goslar as her birthplace.", "רשימת היהודים הרשומים בגוסלר מ־1947 נותנת 'Goldblum Bella-Malka, 13.4.47, Goslar', ב־Gundenstr. 1 עם רחלה (מאומת). במשפחה זוכרים שנולדה במחנה העקורים; ברשימה מקום הלידה הוא גוסלר."], ["The daughter who came to Israel with Tzvi and Rachel in 1949, as the video testimony summary says, would be Bela; the two accounts fit.", "הבת שעלתה עם צבי ורחל לישראל ב־1949, כפי שאומר תקציר עדות הווידאו, היא בלה; שני המקורות תואמים."], ["Her full name, Bella-Malka, is the same as that of Tzvi's mother, Bela Malka, murdered at Treblinka in 1942. So she was very probably named after her grandmother (probable; no record says so).", "שמה המלא, בלה-מלכה, זהה לשם אמו של צבי, בלה מלכה, שנרצחה בטרבלינקה ב־1942. לכן כמעט בוודאות נקראה על שם סבתה (סביר; אין רישום שאומר זאת)."]], recs: [AR_GOS3, VIDEO] },
   { id: "avivit", n: ["Avivit", "אביבית"], role: ["Tzvi and Rachel's second daughter; Gidon's mother", "בתם השנייה של צבי ורחל; אמו של גדעון"], line: ["Born 1956 in Israel", "נולדה ב־1956 בישראל"], branch: "next", fate: "family", ft: ["Next generation", "הדור הבא"], ev: "family",
     facts: [["Born in Israel in 1956 (family account).", "נולדה בישראל ב־1956 (לפי המשפחה)."], ["Gidon's mother (family account).", "אמו של גדעון (לפי המשפחה)."]], recs: [] },
-  { id: "gidon", n: ["Gidon Studinski", "Gidon Studinski (גדעון)"], role: ["Avivit's son; Tzvi and Rachel's grandson, who put this page together", "בנה של אביבית; נכדם של צבי ורחל, שאסף את הדף הזה"], line: ["Grandson · author of this page", "נכד · מחבר הדף"], branch: "next", fate: "family", ft: ["Next generation", "הדור הבא"], ev: "family",
-    facts: [["Avivit's son and a grandson of Tzvi and Rachel; this family history is his project.", "בנה של אביבית ונכדם של צבי ורחל; תולדות המשפחה האלה הן הפרויקט שלו."], ["In 1988 Tzvi wrote that he had two daughters and six grandchildren.", "ב־1988 כתב צבי שיש לו שתי בנות ושישה נכדים."]], recs: [MEM_EN] },
+  { id: "gidon", n: ["Gidon Studinski", "גדעון סטודינסקי"], role: ["Son of Ofer Studinski and Avivit née Goldblum; who put this page together", "בנם של עופר סטודינסקי ואביבית לבית גולדבלום; שאסף את הדף הזה"], line: ["Connects both halves of the tree · author of this page", "מחבר את שני חצאי העץ · מחבר הדף"], branch: "next", fate: "family", ft: ["Next generation", "הדור הבא"], ev: "family",
+    facts: [["Son of Avivit née Goldblum and Ofer Studinski, and a grandson of Tzvi and Rachel on his mother's side and of Gidon Studinski (b. 1929) and Rimona née Gerber on his father's side. This family history is his project.", "בנם של אביבית לבית גולדבלום ועופר סטודינסקי, ונכדם של צבי ורחל מצד אמו ושל גדעון סטודינסקי (יליד 1929) ורימונה לבית גרבר מצד אביו. תולדות המשפחה האלה הן הפרויקט שלו."], ["In 1988 Tzvi wrote that he had two daughters and six grandchildren.", "ב־1988 כתב צבי שיש לו שתי בנות ושישה נכדים."]], recs: [MEM_EN] },
+  { id: "aharon-father", n: ["Unnamed father of Aharon", "אב לא ידוע בשמו של אהרן"], role: ["Tzvi's paternal grandfather; lived in Piotrków", "סבו של צבי מצד אביו; גר בפיוטרקוב"], line: ["Unnamed · Piotrków · testimony", "ללא שם · פיוטרקוב · עדות"], branch: "goldblum", fate: "unknown", ft: ["Fate not recorded", "הגורל לא מתועד"], ev: "memoir", unnamed: true,
+    facts: [["In his 2006 testimony Tzvi says that on his father's side there were also relatives, grandfather, uncles and aunts, not in Lipno but in Piotrków Trybunalski. The memoir says the family fled to Piotrków, where his father's family resided.", "בעדותו מ־2006 צבי אומר שגם מצד אביו היו קרובים, סבא, דודים ודודות, לא בליפנו אלא בפיוטרקוב טריבונלסקי. בזיכרונות נאמר שהמשפחה ברחה לפיוטרקוב, שם גרה משפחת אביו."], ["No name is given. Aharon's own Pages of Testimony leave his parents blank. This node records the unnamed grandfather from the testimony only.", "לא נמסר שם. דפי העד של אהרן עצמו משאירים את הוריו ריקים. הצומת הזה מתעד רק את הסב חסר השם מן העדות."]], recs: [YT_KIN, YT, MEM_EN, AHARON] },
+  { id: "aharon-siblings", n: ["Unnamed siblings of Aharon", "אחים ואחות לא ידועים בשמם של אהרן"], role: ["Two brothers and a sister of Tzvi's father, in Piotrków", "שני אחים ואחות של אביו של צבי, בפיוטרקוב"], line: ["Unnamed · one brother killed 1939", "ללא שם · אח אחד נהרג ב־1939"], branch: "goldblum", fate: "unknown", ft: ["One brother killed in the 1939 bombing of Piotrków; the others not recorded", "אח אחד נהרג בהפצצת פיוטרקוב ב־1939; על האחרים לא נמסר"], ev: "memoir", unnamed: true,
+    facts: [["Tzvi says he thinks his father had two brothers and a sister. One of his father's brothers was killed in the bombing of Piotrków. No names are given.", "צבי אומר שנדמה לו שלאביו היו שני אחים ואחות. אחד מאחי אביו נהרג בהפצצת פיוטרקוב. לא נמסרו שמות."], ["These relatives are from family testimony, not from a civil record. Names are not invented here.", "הקרובים האלה לקוחים מעדות משפחתית, לא מרישום אזרחי. לא הומצאו כאן שמות."]], recs: [YT_UNCLES, YT] },
+  { id: "aharon-widow", n: ["Unnamed widow of Aharon's brother", "אלמנה לא ידועה בשמה של אחי אהרן"], role: ["Widow of the brother killed in 1939; the family lived with her", "אלמנתו של האח שנהרג ב־1939; המשפחה גרה אצלה"], line: ["Unnamed · Piotrków ghetto · testimony", "ללא שם · גטו פיוטרקוב · עדות"], branch: "goldblum", fate: "unknown", ft: ["Fate not recorded", "הגורל לא מתועד"], ev: "memoir", unnamed: true,
+    facts: [["After one of Aharon's brothers was killed in the 1939 bombing of Piotrków, Tzvi says the family lived with that brother's widow. Her name is not given.", "אחרי שאחד מאחי אהרן נהרג בהפצצת פיוטרקוב ב־1939, צבי אומר שהמשפחה גרה אצל אלמנתו של אותו אח. שמה לא נמסר."]], recs: [YT_UNCLES, YT] },
+  { id: "bela-kin", n: ["Unnamed Lipno relatives of Bela Malka", "קרובים לא ידועים בשמם של בלה מלכה בליפנו"], role: ["Two sisters, one brother, and cousins of Tzvi on his mother's side", "שתי אחיות, אח אחד ובני דודים של צבי מצד אמו"], line: ["Unnamed · Lipno · testimony", "ללא שם · ליפנו · עדות"], branch: "hershkorn", fate: "unknown", ft: ["Fate not recorded", "הגורל לא מתועד"], ev: "memoir", unnamed: true,
+    facts: [["In the 2006 testimony Tzvi says that on his mother's side there were two aunts and an uncle, and cousins his age who were good friends. Later he mentions one aunt. No names are given.", "בעדות מ־2006 צבי אומר שמצד אמו היו שתי דודות ודוד, ובני דודים בגילו שהיו חברים טובים. בהמשך הוא מזכיר דודה אחת. לא נמסרו שמות."], ["These are Bela Malka's siblings and their children, recorded here without invented names.", "אלה אחיה ואחיותיה של בלה מלכה וילדיהם, מתועדים כאן בלי שמות מומצאים."]], recs: [YT_KIN, YT] },
+  { id: "aryeh", n: ["Aryeh (HaKohen) Studinski", "אריה (הכהן) סטודינסקי"], role: ["Father of Gidon Studinski (b. 1929); great-grandfather of Gidon", "אביו של גדעון סטודינסקי (יליד 1929); סבא־רבא של גדעון"], line: ["Kohen · Berlin · buried in Berlin", "כהן · ברלין · נקבר בברלין"], branch: "studinski", fate: "died", ft: ["Buried in Berlin (family account)", "נקבר בברלין (לפי המשפחה)"], ev: "family",
+    facts: [["Named as the father of the groom, גדעון סטודינסקי, on the 20 Jan 1953 Tel Aviv-Jaffa Rabbinate marriage certificate no. 87278, together with Esther.", "נקוב כאבי החתן, גדעון סטודינסקי, בתעודת הנישואים של רבנות תל אביב־יפו מ־20 בינואר 1953, מס' 87278, יחד עם אסתר."], ["The family remembers him as Aryeh HaKohen, and that he and Esther are buried in Berlin. No new civil record of Aryeh or Esther was found in this search.", "במשפחה זוכרים אותו כאריה הכהן, ושהוא ואסתר קבורים בברלין. בחיפוש זה לא נמצא רישום אזרחי חדש של אריה או של אסתר."], ["He is not identified with other Studinskis found in Berlin or Holon records; those remain unlinked.", "הוא אינו מזוהה עם בני סטודינסקי אחרים שנמצאו ברישומי ברלין או חולון; אלה נשארים בלי קישור."]], recs: [] },
+  { id: "esther", n: ["Esther Studinski", "אסתר סטודינסקי"], role: ["Mother of Gidon Studinski (b. 1929); great-grandmother of Gidon", "אמו של גדעון סטודינסקי (יליד 1929); סבתא־רבתא של גדעון"], line: ["Berlin · buried in Berlin", "ברלין · נקברה בברלין"], branch: "studinski", fate: "died", ft: ["Buried in Berlin (family account)", "נקברה בברלין (לפי המשפחה)"], ev: "family",
+    facts: [["Named as the mother of the groom on the 20 Jan 1953 marriage certificate no. 87278, together with Aryeh.", "נקובה כאם החתן בתעודת הנישואים מ־20 בינואר 1953, מס' 87278, יחד עם אריה."], ["The family remembers that she lived in Berlin after the war and is buried there. She is not the Esther Studinski buried in Holon (d. 1992), who has no documented link to this family.", "במשפחה זוכרים שגרה בברלין אחרי המלחמה ונקברה שם. היא אינה אסתר סטודינסקי הקבורה בחולון (נפטרה 1992), שאין לה קשר מתועד למשפחה זו."]], recs: [] },
+  { id: "gidon-sr", n: ["Gidon Studinski", "גדעון סטודינסקי"], role: ["Paternal grandfather; son of Aryeh and Esther; husband of Rimona", "סבא מצד האב; בנם של אריה ואסתר; בעלה של רימונה"], line: ["b. 1929 Germany · d. 12 Jul 1978", "יליד 1929 בגרמניה · נפטר 12.7.1978"], branch: "studinski", fate: "died", ft: ["Died 12 Jul 1978; buried HaDarom (Holon–Bat Yam)", "נפטר ב־12 ביולי 1978; נקבר בהדרום (חולון–בת ים)"], ev: "confirmed",
+    facts: [["The 20 Jan 1953 marriage certificate names the groom גדעון סטודינסקי, born 1929, parents Aryeh and Esther. The family gives his birthplace as Germany.", "תעודת הנישואים מ־20 בינואר 1953 נוקבת בחתן גדעון סטודינסקי, יליד 1929, הוריו אריה ואסתר. המשפחה נותנת את מקום לידתו כגרמניה."], ["The Gush Dan burial list records Gidon Studinski, died 12 Jul 1978, HaDarom (Holon–Bat Yam), block 17 / area 1 / row 19 / plot 43.", "רשימת הקבורה של גוש דן רושמת את גדעון סטודינסקי, נפטר ב־12 ביולי 1978, הדרום (חולון–בת ים), גוש 17 / אזור 1 / שורה 19 / חלקה 43."], ["He married Rimona née Gerber on 20 Jan 1953 (Tel Aviv-Jaffa Rabbinate no. 87278). Their son is Ofer Studinski.", "נישא לרימונה לבית גרבר ב־20 בינואר 1953 (רבנות תל אביב־יפו מס' 87278). בנם הוא עופר סטודינסקי."]], recs: [] },
+  { id: "rimona", n: ["Rimona Studinski, née Gerber", "רימונה סטודינסקי לבית גרבר"], role: ["Paternal grandmother; daughter of Shlomo and Sarah Gerber; wife of Gidon (b. 1929)", "סבתא מצד האב; בתם של שלמה ושרה גרבר; אשתו של גדעון (יליד 1929)"], line: ["b. 1933 Israel · d. 12 Jul 1997", "ילידת 1933 בישראל · נפטרה 12.7.1997"], branch: "gerber", fate: "died", ft: ["Died 12 Jul 1997; buried Yarkon", "נפטרה ב־12 ביולי 1997; נקברה בירקון"], ev: "confirmed",
+    facts: [["The 20 Jan 1953 marriage certificate names the bride רימונה גרבר, born 1933, parents Shlomo and Sarah. The family gives her birthplace as Israel.", "תעודת הנישואים מ־20 בינואר 1953 נוקבת בכלה רימונה גרבר, ילידת 1933, הוריה שלמה ושרה. המשפחה נותנת את מקום לידתה כישראל."], ["The Gush Dan burial list records Rimona Studinski, died 12 Jul 1997, Yarkon, 8 / 1 / 3 / 82.", "רשימת הקבורה של גוש דן רושמת את רימונה סטודינסקי, נפטרה ב־12 ביולי 1997, ירקון, 8 / 1 / 3 / 82."], ["A Hanna Studinski with the same death date and cemetery is an unconfirmed lead and is not treated as her here.", "חנה סטודינסקי עם אותו תאריך מוות ואותו בית עלמין היא כיוון לא מאומת, ואינה מזוהה כאן איתה."]], recs: [] },
+  { id: "shlomo", n: ["Shlomo Gerber", "שלמה גרבר"], role: ["Father of Rimona; great-grandfather of Gidon", "אביה של רימונה; סבא־רבא של גדעון"], line: ["Tel Aviv · d. 4 Jan 1986", "תל אביב · נפטר 4.1.1986"], branch: "gerber", fate: "died", ft: ["Died 4 Jan 1986; buried HaDarom (Holon–Bat Yam)", "נפטר ב־4 בינואר 1986; נקבר בהדרום (חולון–בת ים)"], ev: "confirmed",
+    facts: [["Named as the father of the bride, רימונה גרבר, on the 20 Jan 1953 marriage certificate no. 87278, together with Sarah. Listed in Tel Aviv at that marriage.", "נקוב כאבי הכלה, רימונה גרבר, בתעודת הנישואים מ־20 בינואר 1953, מס' 87278, יחד עם שרה. רשום בתל אביב בנישואים אלה."], ["The Gush Dan burial list records Shlomo Gerber, died 4 Jan 1986, HaDarom, row 19, plot 42, beside Sarah (plot 41) and their son-in-law Gidon Studinski (plot 43). The list itself does not state the relationship; the shared row fits the family connection.", "רשימת הקבורה של גוש דן רושמת את שלמה גרבר, נפטר ב־4 בינואר 1986, הדרום, שורה 19, חלקה 42, ליד שרה (חלקה 41) וחתנם גדעון סטודינסקי (חלקה 43). הרשימה עצמה אינה מציינת את הקרבה; השורה המשותפת מתאימה לקשר המשפחתי."]], recs: [] },
+  { id: "sarah", n: ["Sarah Gerber", "שרה גרבר"], role: ["Mother of Rimona; great-grandmother of Gidon", "אמה של רימונה; סבתא־רבתא של גדעון"], line: ["Tel Aviv · d. 11 Feb 1979", "תל אביב · נפטרה 11.2.1979"], branch: "gerber", fate: "died", ft: ["Died 11 Feb 1979; buried HaDarom (Holon–Bat Yam)", "נפטרה ב־11 בפברואר 1979; נקברה בהדרום (חולון–בת ים)"], ev: "confirmed",
+    facts: [["Named as the mother of the bride on the 20 Jan 1953 marriage certificate no. 87278, together with Shlomo. Listed in Tel Aviv at that marriage.", "נקובה כאם הכלה בתעודת הנישואים מ־20 בינואר 1953, מס' 87278, יחד עם שלמה. רשומה בתל אביב בנישואים אלה."], ["The Gush Dan burial list records Sarah Gerber, died 11 Feb 1979, HaDarom, row 19, plot 41.", "רשימת הקבורה של גוש דן רושמת את שרה גרבר, נפטרה ב־11 בפברואר 1979, הדרום, שורה 19, חלקה 41."]], recs: [] },
+  { id: "ofer", n: ["Ofer Studinski", "עופר סטודינסקי"], role: ["Father of Gidon; son of Gidon (b. 1929) and Rimona; husband of Avivit", "אביו של גדעון; בנם של גדעון (יליד 1929) ורימונה; בעלה של אביבית"], line: ["Israel · living", "ישראל · בחיים"], branch: "studinski", fate: "family", ft: ["Next generation", "הדור הבא"], ev: "family",
+    facts: [["Son of Gidon Studinski (b. 1929) and Rimona née Gerber, and husband of Avivit née Goldblum (family account).", "בנם של גדעון סטודינסקי (יליד 1929) ורימונה לבית גרבר, ובעלה של אביבית לבית גולדבלום (לפי המשפחה)."], ["He is the link from the paternal Studinski–Gerber half of the tree to Gidon, who also belongs to the maternal Goldblum–Guterman half.", "הוא החוליה מחצי העץ של סטודינסקי–גרבר מצד האב אל גדעון, ששייך גם לחצי גולדבלום–גוטרמן מצד האם."]], recs: [] },
 ];
 const GOLDBLUM_KIDS = ["bolek", "rakhel", "tzvi", "shoshana", "yosef", "beniamin", "nikha"];
 const GUTERMAN_KIDS = ["rachel", "david", "karola"];
@@ -366,7 +397,7 @@ const FAM4: { id: string; n: B; r: B; ev: Ev; f: B; rec: Lk }[] = [
   { id: "490411", n: ["Kalman Guterman", "קלמן גוטרמן"], r: ["Father", "אב"], ev: "confirmed", rec: KALMAN, f: ["Born 1887 in Sosnowiec; married; a shoe merchant. Parents Yosef 'Khersh' and Sara. Murdered at Auschwitz in 1941, per the page. Rachel filed it as his daughter, which is what confirms her maiden name.", "יליד 1887 בסוסנוביץ; נשוי; סוחר נעליים. הוריו יוסף (Khersh) ושרה. נרצח באושוויץ ב־1941, לפי הדף. רחל מילאה אותו כבתו, וזה מה שמאשר את שם נעוריה."] },
   { id: "8770614", n: ["David Guterman", "דוד גוטרמן"], r: ["Her brother", "אחיה"], ev: "confirmed", rec: DAVID, f: ["Age 17; Sosnowiec. Murdered at Auschwitz. Listed as 'David 17' among Kalman's children on the page Rachel filed for her father; his record comes from that page.", "בן 17; סוסנוביץ. נרצח באושוויץ. רשום 'דוד 17' בין ילדיו של קלמן בדף שמילאה רחל לאביה; הרישום שלו נוצר מאותו דף."] },
   { id: "8770613", n: ["Karola Guterman", "קרולה גוטרמן"], r: ["Her sister", "אחותה"], ev: "confirmed", rec: KAROLA, f: ["Age 11; Sosnowiec. Murdered at Auschwitz. Listed as 'Karola 11' among Kalman's children on the page Rachel filed for her father; her record comes from that page.", "בת 11; סוסנוביץ. נרצחה באושוויץ. רשומה 'קרולה 11' בין ילדיו של קלמן בדף שמילאה רחל לאביה; הרישום שלה נוצר מאותו דף."] },
-  { id: "1997012", n: ["Malka (Malca) Guterman", "מלכה (Malca) גוטרמן"], r: ["Possibly her mother", "אולי אמה"], ev: "possible", rec: MALKA, f: ["Born 1890 in Chrzanów; lived in Sosnowiec; her mother is listed as Sarka, a different woman from Kalman's mother Sara. Died at Auschwitz in 1944. Rachel filed the page; the word for their relationship is not legible on the scan, so that Malka was her mother is an inference.", "ילידת 1890 בחז'נוב; גרה בסוסנוביץ; אמה רשומה כסרקה (Sarka), אישה אחרת משרה, אמו של קלמן. מתה באושוויץ ב־1944. רחל מילאה את הדף; ההנחה שמלכה הייתה אמה היא הסקה."] },
+  { id: "1997012", n: ["Malka (Malca) Guterman", "מלכה (Malca) גוטרמן"], r: ["Her mother", "אמה"], ev: "confirmed", rec: MALKA, f: ["Born 1890 in Chrzanów; lived in Sosnowiec; her mother is listed as Sarka, a different woman from Kalman's mother Sara. Died at Auschwitz in 1944. Rachel filed the page. The handwritten relationship line is read as 'אמא' (mother). The October 1940 Judenrat note on T64864 names Malka Guterman as Kalman's wife. Her maiden name is still unknown.", "ילידת 1890 בחז'נוב; גרה בסוסנוביץ; אמה רשומה כסרקה (Sarka), אישה אחרת משרה, אמו של קלמן. מתה באושוויץ ב־1944. רחל מילאה את הדף. שורת הקרבה בכתב יד נקראת 'אמא'. הערת היודנראט מאוקטובר 1940 ב־T64864 מציינת את מלכה גוטרמן כאשתו של קלמן. שם הנעורים שלה עדיין לא ידוע."] },
 ];
 
 const STAGES: { w: B; ti: B; tx: B; ls: Lk[] }[] = [
@@ -387,7 +418,7 @@ const WHO_COL: Record<Who, string> = { tzvi: C.goldblum, rachel: C.guterman, gol
 type Event = { w: B; ti: B; d: B; who: Who[]; pl: string[]; ev: Ev; src: Lk[]; loss?: boolean };
 const EVENTS: Event[] = [
   { w: ["1887", "1887"], ti: ["Kalman Guterman is born in Sosnowiec", "קלמן גוטרמן נולד בסוסנוביץ"], d: ["Rachel's father. Later married and a shoe merchant.", "אביה של רחל. לימים נשוי וסוחר נעליים."], who: ["guterman"], pl: ["sosnowiec"], ev: "confirmed", src: [KALMAN] },
-  { w: ["1890", "1890"], ti: ["Malka Guterman is born in Chrzanów", "מלכה גוטרמן נולדת בחז'נוב"], d: ["She later lived in Sosnowiec. Rachel filed her page; that she was Rachel's mother is an inference.", "לימים גרה בסוסנוביץ. רחל מילאה את הדף שלה; ההנחה שהייתה אמה של רחל היא הסקה."], who: ["guterman"], pl: ["chrzanow", "sosnowiec"], ev: "possible", src: [MALKA] },
+  { w: ["1890", "1890"], ti: ["Malka Guterman is born in Chrzanów", "מלכה גוטרמן נולדת בחז'נוב"], d: ["Rachel's mother, per the handwritten relationship on her page and the 1940 household note. She later lived in Sosnowiec. The 1943 list gives Będzin, 17 March 1895.", "אמה של רחל, לפי הקרבה בכתב יד בדף שלה ולפי הערת משק הבית מ־1940. לימים גרה בסוסנוביץ. רשימת 1943 נותנת בנדין, 17 במרץ 1895."], who: ["guterman"], pl: ["chrzanow", "sosnowiec"], ev: "confirmed", src: [MALKA, ZAG_REQ] },
   { w: ["1893", "1893"], ti: ["Aron Eliiasz Goldblum is born in Piotrków Trybunalski", "Aron Eliiasz Goldblum נולד בפיוטרקוב טריבונלסקי"], d: ["JRI-Poland index, akta 106; parents are not shown. Probably Tzvi's father Aharon Eliahu: the name and town fit, and his age of 50 in 1942 points to about 1892.", "אינדקס JRI-Poland, אקט 106; ההורים אינם מופיעים. כנראה אביו של צבי, אהרן אליהו: השם והעיר מתאימים, וגילו, 50 ב־1942, מצביע על שנת לידה בסביבות 1892."], who: ["goldblum"], pl: ["piotrkow"], ev: "probable", src: [JRI_ARON, AHARON] },
   { w: ["1921", "1921"], ti: ["Dov David (Bolek) Goldblum is born in Lipno", "דב דוד (בולק) גולדבלום נולד בליפנו"], d: ["Tzvi's older brother.", "אחיו הגדול של צבי."], who: ["goldblum"], pl: ["lipno"], ev: "confirmed", src: [BOLEK] },
   { w: ["25 May 1923", "25 במאי 1923"], ti: ["Rachel Guterman is born in Sosnowiec", "רחל גוטרמן נולדת בסוסנוביץ"], d: ["Per her 1949 IRO card, which writes '25.5.23 Sosnowice/Poland'. It is the only record of her birth date found so far.", "לפי כרטיס ה־IRO שלה מ־1949, שבו כתוב '25.5.23 Sosnowice/Poland'. זה הרישום היחיד של תאריך לידתה שנמצא עד כה."], who: ["rachel"], pl: ["sosnowiec"], ev: "probable", src: [AR_DP_L] },
@@ -413,7 +444,7 @@ const EVENTS: Event[] = [
   { w: ["Date not known", "תאריך לא ידוע"], ti: ["Chrzanów ghetto", "גטו חז'נוב"], d: ["Listed in Tzvi's survivor registration. Where it fits is not yet known.", "מופיע ברישום הניצולים של צבי. עדיין לא ידוע היכן הוא משתלב."], who: ["tzvi"], pl: ["chrzanow"], ev: "pending", src: [REG] },
   { w: ["Date not known", "תאריך לא ידוע"], ti: ["David and Karola Guterman are murdered at Auschwitz", "דוד וקרולה גוטרמן נרצחים באושוויץ"], d: ["Ages 17 and 11, listed as Kalman's children on the page Rachel filed for her father: her brother and sister.", "בני 17 ו־11, רשומים כילדיו של קלמן בדף שמילאה רחל לאביה: אחיה ואחותה."], who: ["guterman"], pl: ["sosnowiec", "auschwitz"], ev: "confirmed", src: [DAVID, KAROLA], loss: true },
   { w: ["Jan 1944", "ינואר 1944"], ti: ["The last Jews of Sosnowiec are sent to Auschwitz", "אחרוני יהודי סוסנוביץ נשלחים לאושוויץ"], d: ["On 15 January 1944 the last group, about 400 people from the Sosnowiec camp, is sent to Auschwitz.", "ב־15 בינואר 1944 נשלחת לאושוויץ הקבוצה האחרונה, כ־400 איש ממחנה סוסנוביץ."], who: ["history"], pl: ["sosnowiec", "auschwitz"], ev: "context", src: [SOS_PINKAS, SOS_GHETTO] },
-  { w: ["1944", "1944"], ti: ["Malka Guterman dies at Auschwitz", "מלכה גוטרמן מתה באושוויץ"], d: ["Possibly Rachel's mother (inference).", "אולי אמה של רחל (הסקה)."], who: ["guterman"], pl: ["auschwitz"], ev: "possible", src: [MALKA], loss: true },
+  { w: ["1944", "1944"], ti: ["Malka Guterman dies at Auschwitz", "מלכה גוטרמן מתה באושוויץ"], d: ["Rachel's mother. Maiden name unknown.", "אמה של רחל. שם הנעורים לא ידוע."], who: ["guterman"], pl: ["auschwitz"], ev: "confirmed", src: [MALKA], loss: true },
   { w: ["Summer 1944", "קיץ 1944"], ti: ["Tzvi is deported to Auschwitz-Birkenau", "צבי מגורש לאושוויץ-בירקנאו"], d: ["He is put to work at Buna. The Ostrowiec camp was liquidated on 3 August 1944 and its inmates sent to Auschwitz. In the video (1:30:57 to 1:43:00) he says he arrived the day after the 'Gypsy camp' was burned, which fits the first days of August 1944 (inference); there was no selection on the ramp; he worked at Buna in construction, with locksmiths and electricians. He first says 'end of 1943' and then accepts 1944.", "הוא מועסק בבונה. מחנה אוסטרובייץ חוסל ב־3 באוגוסט 1944 ואסיריו נשלחו לאושוויץ. בסרטון (1:30:57 עד 1:43:00) הוא אומר שהגיע יום אחרי ששרפו את ׳מחנה הצוענים׳, מה שמתאים לימים הראשונים של אוגוסט 1944 (הסקה); לא הייתה סלקציה ברמפה; הוא עבד בבונה בבנייה, אצל מסגרים וחשמלאים. תחילה הוא אומר ׳סוף 1943׳ ואחר כך מקבל 1944."], who: ["tzvi"], pl: ["ostrowiec", "auschwitz"], ev: "confirmed", src: [VIDEO, MEM_EN, OSTR, YT] },
   { w: ["1944", "1944"], ti: ["Yosef Goldblum is murdered at Auschwitz", "יוסף גולדבלום נרצח באושוויץ"], d: ["Per his page. The memoir tells a different story.", "לפי הדף שלו. בזיכרונות הסיפור שונה."], who: ["goldblum"], pl: ["auschwitz"], ev: "confirmed", src: [YOSEF], loss: true },
   { w: ["Nov 1944", "נובמבר 1944"], ti: ["A selection at Birkenau, and his brother taken away", "סלקציה בבירקנאו, ולקיחת אחיו"], d: ["In the video (1:45:00 to 1:53:00): one morning in November 1944 the block is shut, five SS men arrive and the prisoners file past naked. The French block elder, Marcel, pulls Tzvi out of the line and puts him with those who pass; Tzvi, 'half a Muselmann', has asked himself for sixty years why. Earlier, when tradesmen were wanted, he and his brother registered as locksmiths; the brother was taken and, days later, sent to another camp, and Tzvi never saw him again. Tzvi describes no escape attempt of his own. The catalogue summary's 'failed escape attempt with a brother' seems to refer to something else: his eldest brother's failed attempt to cross into Russia, earlier in Piotrków (0:56:00). The memoir tells a different version: an SS man calls out a prisoner with an identical number.", "בסרטון (1:45:00 עד 1:53:00): בוקר אחד בנובמבר 1944 הבלוק נסגר, חמישה אנשי אס־אס מגיעים והאסירים עוברים ערומים בשורה. ראש הבלוק הצרפתי, מרסל, מושך את צבי מהשורה ומעמיד אותו עם אלה שעוברים; צבי, ׳חצי מוזלמן׳, שואל את עצמו כבר שישים שנה למה. קודם לכן, כשחיפשו בעלי מקצוע, הוא ואחיו נרשמו כמסגרים; האח נלקח וכעבור ימים נשלח למחנה אחר, וצבי לא ראה אותו עוד. צבי אינו מתאר ניסיון בריחה משלו. ׳ניסיון בריחה כושל עם אח׳ מתקציר הקטלוג נראה מתייחס לדבר אחר: ניסיון הבריחה הכושל של אחיו הבכור לעבר רוסיה, קודם לכן בפיוטרקוב (0:56:00). בזיכרונות גרסה אחרת: איש אס־אס קורא לאסיר בעל מספר זהה."], who: ["tzvi"], pl: ["auschwitz"], ev: "memoir", src: [YT, VIDEO, YV_TX, MEM_EN] },
@@ -466,7 +497,7 @@ const RECS: Rec[] = [
   [BEN1, "goldblum", "pot", "read", ["Brother; age 11; Treblinka 1942", "אח; בן 11; טרבלינקה 1942"]],
   [BEN2, "goldblum", "pot", "read", ["Second page; mother written 'Kela' Malka", "דף שני; האם רשומה כ'קלה' מלכה"]],
   [NIKHA, "goldblum", "pot", "read", ["Sister; age 6; Treblinka 1942; item 8914436", "אחות; בת 6; טרבלינקה 1942; פריט 8914436"]],
-  [BELLA2, "goldblum", "pot", "open", ["Probably Tzvi's mother", "כנראה אמו של צבי"]],
+  [BELLA2, "goldblum", "pot", "read", ["Filed by Tzvi as Bella Goldblum; born 1890 Lipno; Auschwitz 1942; same parents as Bela Malka", "מילא צבי לבלה גולדבלום; ילידת 1890 בליפנו; אושוויץ 1942; אותם הורים כמו בלה מלכה"]],
   [P("16953506", ["Goldblum page", "דף גולדבלום"]), "goldblum", "pot", "open", ["Not yet opened", "טרם נפתח"]],
   [P("16953504", ["Goldblum page", "דף גולדבלום"]), "goldblum", "pot", "open", ["Not yet opened", "טרם נפתח"]],
   [P("16955093", ["Goldblum page", "דף גולדבלום"]), "goldblum", "pot", "open", ["Not yet opened", "טרם נפתח"]],
@@ -511,7 +542,7 @@ const RECS: Rec[] = [
   [KALMAN, "guterman", "pot", "read", ["Rachel's father; filed by her", "אביה של רחל; היא מילאה את הדף"]],
   [DAVID, "guterman", "pot", "read", ["Age 17; her brother, listed on Kalman's page", "בן 17; אחיה, רשום בדף של קלמן"]],
   [KAROLA, "guterman", "pot", "read", ["Age 11; her sister, listed on Kalman's page", "בת 11; אחותה, רשומה בדף של קלמן"]],
-  [MALKA, "guterman", "pot", "read", ["b. 1890 Chrzanów; possibly her mother", "ילידת 1890 בחז'נוב; אולי אמה"]],
+  [MALKA, "guterman", "pot", "read", ["b. 1890 Chrzanów; Rachel's mother; maiden name unknown", "ילידת 1890 בחז'נוב; אמה של רחל; שם הנעורים לא ידוע"]],
   [RYSZA, "guterman", "list", "weak", ["Bergen-Belsen DP camp; weak match for Rachel", "מחנה העקורים ברגן-בלזן; התאמה חלשה לרחל"]],
   [RGUTMAN, "guterman", "pot", "open", ["A victim; check it is not confused with Rachel", "נספית; לבדוק שאין בלבול עם רחל"]],
   [FORT, "guterman", "testimony", "not", ["Not her: married Jack R. in April 1946", "לא היא: נישאה ל־Jack R. באפריל 1946"]],
@@ -581,7 +612,7 @@ const DOCS: Doc[] = [
   potDoc("pot-shoshana-1956", "1022533", "goldblum", ["shoshana"], ["Page of Testimony for Shoshana Goldblum, 1950s", "דף עד לשושנה גולדבלום, שנות ה־50"], ["Shoshana, 1950s", "שושנה, שנות ה־50"], BY56T, ["Tzvi's sister, born 1923 in Lipno; Auschwitz, 1942.", "אחותו של צבי, ילידת 1923 בליפנו; אושוויץ, 1942."]),
   potDoc("pot-yosef-1956", "13765527", "goldblum", ["yosef"], ["Page of Testimony for Yosef Goldblum, 1950s", "דף עד ליוסף גולדבלום, שנות ה־50"], ["Yosef, 1950s", "יוסף, שנות ה־50"], BY56T, ["Tzvi's brother, born in Lipno, a student; Auschwitz, 1944. The birth year is written over; Yad Vashem reads it as 1928.", "אחיו של צבי, יליד ליפנו, תלמיד; אושוויץ, 1944. שנת הלידה כתובה מעל מחיקה; יד ושם קורא אותה 1928."]),
   potDoc("pot-kalman-1956", "490411", "guterman", ["kalman", "david", "karola"], ["Page of Testimony for Kalman Guterman, with David and Karola, 1950s", "דף עד לקלמן גוטרמן, עם דוד וקרולה, שנות ה־50"], ["Kalman, David, Karola, 1950s", "קלמן, דוד, קרולה, שנות ה־50"], BY56R, ["Rachel's father, born 1887 in Sosnowiec, a shoe merchant, parents Yosef 'Khersh' and Sara; Auschwitz, 1941. Rachel signs as his daughter. Children under 18 who perished: 'Karola 11' and 'David 17'; Yad Vashem made their records from this page (8770613, 8770614). The line for the wife's name is blank.", "אביה של רחל, יליד 1887 בסוסנוביץ, סוחר נעליים, הוריו יוסף (Khersh) ושרה; אושוויץ, 1941. רחל חותמת כבתו. ילדים מתחת לגיל 18 שנספו: 'קרולה 11' ו'דוד 17'; יד ושם יצרה את הרישומים שלהם מדף זה (8770613, 8770614). השורה לשם האישה ריקה."], "8770613, 8770614"),
-  potDoc("pot-malka-1956", "1997012", "guterman", ["malka"], ["Page of Testimony for Malka Guterman, 1950s", "דף עד למלכה גוטרמן, שנות ה־50"], ["Malka, 1950s", "מלכה, שנות ה־50"], BY56R, ["Malka (Malca) Guterman, born 1890 in Chrzanów; died at Auschwitz, 1944. The word for how Rachel was related to her is handwritten but not legible, so the page does not settle whether Malka was her mother.", "מלכה (Malca) גוטרמן, ילידת 1890 בחז'נוב; מתה באושוויץ, 1944. מילת הקרבה בין רחל אליה כתובה בכתב יד אך אינה קריאה, ולכן הדף אינו מכריע אם מלכה הייתה אמה."]),
+  potDoc("pot-malka-1956", "1997012", "guterman", ["malka"], ["Page of Testimony for Malka Guterman, 1950s", "דף עד למלכה גוטרמן, שנות ה־50"], ["Malka, 1950s", "מלכה, שנות ה־50"], BY56R, ["Malka (Malca) Guterman, born 1890 in Chrzanów; died at Auschwitz, 1944. Rachel filed the page. The handwritten relationship line is read as 'אמא' (mother). Her maiden name is blank.", "מלכה (Malca) גוטרמן, ילידת 1890 בחז'נוב; מתה באושוויץ, 1944. רחל מילאה את הדף. שורת הקרבה בכתב יד נקראת 'אמא'. שם הנעורים ריק."]),
 
   { id: "bw-mail", src: "asset:bw-mail.jpg", ratio: "896/568", fam: "goldblum", who: ["tzvi"], kind: K_CAMP, t: ["Buchenwald mail-control card: Hersz Goldblum, no. 121133", "כרטיס פיקוח הדואר בבוכנוולד: Hersz Goldblum, מס' 121133"], short: ["Mail-control card", "כרטיס פיקוח דואר"], by: BW_BY, cap: ["Postkontroll-Karte for prisoner no. 121133, 'Pole Jude' Goldblum Hersz, born 23.9.23 in Lipno, occupation 'Schlosser', admitted 26.1.45 from Auschwitz. The incoming-mail and outgoing-mail grids are blank. The file cover counts this card ('Postkontr.-Karte'). The earlier page left it out for lack of room.", "Postkontroll-Karte לאסיר מס' 121133, 'Pole Jude' Goldblum Hersz, יליד 23.9.23 בליפנו, מקצוע 'Schlosser', נקלט ב־26.1.45 מאושוויץ. טבלאות הדואר הנכנס והיוצא ריקות. עטיפת התיק מונה כרטיס זה ('Postkontr.-Karte'). הדף הקודם השמיט אותו מחוסר מקום."], href: AR_BW_URL, lt: BW_LT, site: SITE.arolsen },
   { id: "bw-work", src: "asset:bw-work.jpg", ratio: "464/568", fam: "goldblum", who: ["tzvi"], kind: K_CAMP, t: ["Buchenwald work card: Hersz Goldblum, no. 121133", "כרטיס העבודה בבוכנוולד: Hersz Goldblum, מס' 121133"], short: ["Work card", "כרטיס עבודה"], by: BW_BY, cap: ["Arbeitskarte for prisoner no. 121133, marked 'Pol. Jude', name Goldblum Hersz, occupation 'Schlosser'. A short work-detail line is hard to read and is not transcribed. The file cover counts this card. The earlier page left it out for lack of room; it adds only 'Schlosser' and an illegible work detail.", "Arbeitskarte לאסיר מס' 121133, מסומן 'Pol. Jude', שם Goldblum Hersz, מקצוע 'Schlosser'. שורת פלוגת העבודה קצרה וקשה לקריאה ואינה מתועתקת. עטיפת התיק מונה כרטיס זה. הדף הקודם השמיט אותו מחוסר מקום; הוא מוסיף רק 'Schlosser' ופלוגת עבודה לא קריאה."], href: AR_BW_URL, lt: BW_LT, site: SITE.arolsen },
@@ -687,7 +718,8 @@ const DIFFS: [B, B, B, B][] = [
   [["Malka Guterman’s birth date and place", "תאריך ומקום הלידה של מלכה גוטרמן"], ["1890, Chrzanów (Page of Testimony filed by Rachel)", "1890, חז'נוב (דף העד שמילאה רחל)"], ["17 March 1895, Będzin (Środula transfer list no. 12, Feb 1943)", "17 במרץ 1895, בנדין (רשימת ההעברה לשרדולה מס' 12, פברואר 1943)"], ["Not resolved.", "לא הוכרע."]],
   [["Rachel’s birth year", "שנת הלידה של רחל"], ["25 May 1923, Sosnowiec (her 1949 IRO card; Goslar lists)", "25 במאי 1923, סוסנוביץ (כרטיס ה־IRO שלה מ־1949; רשימות גוסלר)"], ["25 May 1920, Sosnowiec (Środula transfer list no. 12, Feb 1943)", "25 במאי 1920, סוסנוביץ (רשימת ההעברה לשרדולה מס' 12, פברואר 1943)"], ["Same day and month. The October 1940 note lists three children aged 12, 17 and 19. Those ages do not settle which birth year is right.", "אותו יום ואותו חודש. בהערה מאוקטובר 1940 רשומים שלושה ילדים בני 12, 17 ו־19. הגילים האלה אינם מכריעים איזו שנת לידה נכונה."]],
   [["Year of aliyah", "שנת העלייה"], ["19 Aug 1949, ship Anna Marie (Israel immigrant lists, via MyHeritage); the video testimony summary says 1949", "19.8.1949, האונייה אנה מרי (רשימות העולים לישראל, דרך MyHeritage); תקציר עדות הווידאו אומר 1949"], ["Rachela's IRO card, registered 22 Apr 1949, is dated 19 Oct 1949, two months after the arrival", "כרטיס ה־IRO של רחלה, שנרשם ב־22 באפריל 1949, מתוארך 19 באוקטובר 1949, חודשיים אחרי ההגעה"], ["The date on the card may be misread or written up later. The arrival list records the voyage itself, so it is the better guide to when they arrived (inference).", "ייתכן שהתאריך בכרטיס נקרא לא נכון או נרשם מאוחר יותר. רשימת ההגעה מתעדת את ההפלגה עצמה, ולכן היא המדריך הטוב יותר למועד ההגעה (הסקה)."]],
-  [["Malka Guterman's relationship to Rachel", "הקרבה בין מלכה גוטרמן לרחל"], ["Possibly her mother (inference)", "אולי אמה (הסקה)"], ["The relationship word on the page Rachel filed is not legible; Kalman's page leaves the wife's name blank", "מילת הקרבה בדף שמילאה רחל אינה קריאה; בדף של קלמן שם האישה ריק"], ["The October 1940 Judenrat request names Malka Guterman as Kalman’s wife, which supports her being Rachel’s mother. Still open.", "בקשת היודנראט מאוקטובר 1940 מציינת את מלכה גוטרמן כאשתו של קלמן, מה שמחזק את ההשערה שהייתה אמה של רחל. עדיין פתוח."]],
+  [["Malka Guterman's relationship to Rachel", "הקרבה בין מלכה גוטרמן לרחל"], ["Rachel's mother: the handwritten relationship on page 1997012 is read as 'אמא'", "אמה של רחל: הקרבה בכתב יד בדף 1997012 נקראת 'אמא'"], ["Kalman's page leaves the wife's name blank; the October 1940 Judenrat note names Malka Guterman as Kalman's wife", "בדף של קלמן שם האישה ריק; הערת היודנראט מאוקטובר 1940 מציינת את מלכה גוטרמן כאשתו של קלמן"], ["Treated as confirmed that Malka was Rachel's mother. The relationship word is handwritten. Her maiden name remains unknown. Birth date and place still differ between the page and the 1943 list.", "נחשב למאומת שמלכה הייתה אמה של רחל. מילת הקרבה כתובה בכתב יד. שם הנעורים שלה עדיין לא ידוע. תאריך ומקום הלידה עדיין שונים בין הדף לרשימת 1943."]],
+  [["Bela Malka's place of death", "מקום מותה של בלה מלכה"], ["Treblinka, 1942 (page 987797, filed by Tzvi)", "טרבלינקה, 1942 (דף 987797, מילא צבי)"], ["Auschwitz, 1942 (page 348722, filed by Tzvi as Bella Goldblum)", "אושוויץ, 1942 (דף 348722, מילא צבי לבלה גולדבלום)"], ["Same parents, same submitter and same town, so the same woman. Yad Vashem keeps the two pages as separate entries. The year agrees; the place of death does not. Not resolved.", "אותם הורים, אותו ממלא ואותה עיר, ולכן אותה אישה. יד ושם משאיר את שני הדפים כרשומות נפרדות. השנה זהה; מקום המוות לא. לא הוכרע."]],
 ];
 
 const TODO: { tx: B; done: boolean; m?: B }[] = [
@@ -699,7 +731,7 @@ const TODO: { tx: B; done: boolean; m?: B }[] = [
   { tx: ["Unopened Sosnowiec Guterman pages, and Rakhel Gutman 8929279", "דפי גוטרמן מסוסנוביץ שטרם נפתחו, ורחל גוטמן 8929279"], done: false },
   { tx: ["Rachel's own survivor registration or testimony", "רישום ניצולים או עדות של רחל עצמה"], done: false, m: ["None found so far", "לא נמצאו עד כה"] },
   { tx: ["Yad Vashem pages 16953506, 16953504 and 16955093", "דפי יד ושם 16953506, 16953504 ו־16955093"], done: false },
-  { tx: ["Bella Goldblum, page 348722", "בלה גולדבלום, דף 348722"], done: false, m: ["Probably Tzvi's mother", "כנראה אמו של צבי"] },
+  { tx: ["Bella Goldblum, page 348722", "בלה גולדבלום, דף 348722"], done: true, m: ["Read 27 Dec 2026: filed by Tzvi; born 1890 Lipno; parents Avraham Yitzkhak and Nikha; Auschwitz 1942. Treated as Bela Malka; death place differs from 987797", "נקרא ב־27 בדצמבר 2026: מילא צבי; ילידת 1890 בליפנו; ההורים אברהם יצחק וניחה; אושוויץ 1942. מזוהה כבלה מלכה; מקום המוות שונה מ־987797"] },
   { tx: ["Moshe, Paula and Shmuel Goldblum, pages 9510577–80", "משה, פאולה ושמואל גולדבלום, דפים 9510577–80"], done: false, m: ["Probably another family", "כנראה משפחה אחרת"] },
   { tx: ["Request a copy of Tzvi's video testimony from the Yad Vashem archive (file 12952)", "לבקש מארכיון יד ושם עותק של עדות הווידאו של צבי (תיק 12952)"], done: true, m: ["Not needed: the full recording is on Yad Vashem's Hebrew YouTube channel", "אין צורך: ההקלטה המלאה נמצאת בערוץ היוטיוב העברי של יד ושם"] },
   { tx: ["Buchenwald and Auschwitz prisoner numbers", "מספרי האסיר בבוכנוולד ובאושוויץ"], done: true, m: ["Found: B-4954 (printed Auschwitz list) and 121133 (Buchenwald cards, Arolsen)", "נמצאו: B-4954 (רשימת אושוויץ מודפסת) ו־121133 (כרטיסי בוכנוולד, ארולסן)"] },
@@ -722,11 +754,19 @@ const TODO: { tx: B; done: boolean; m?: B }[] = [
   { tx: ["Find where Tzvi was liberated on 28 April 1945: Dora and Nordhausen were liberated on 11 April", "לברר היכן שוחרר צבי ב־28 באפריל 1945: דורה ונורדהאוזן שוחררו ב־11 באפריל"], done: false },
 ];
 
-const ZAG_REQ = lk(["Judenrat support request T64864, Kalma Guterman, Modrzejowska 31, Oct 1940", "בקשת תמיכה ליודנראט T64864, קלמה גוטרמן, מוג'ז'יובסקה 31, אוקטובר 1940"], ["Zagłębie Records · Sosnowiec", "Zagłębie Records · סוסנוביץ"], "https://zaglebie-records.pages.dev/sosnowiec/requests/?lang=en#/d/T64864", ["Support request T64864", "בקשת תמיכה T64864"]);
-const ZAG_LIST = lk(["Środula transfer list no. 12, Feb 1943, rows 149–153", "רשימת ההעברה לשרדולה מס' 12, פברואר 1943, שורות 149–153"], ["Zagłębie Records · Sosnowiec", "Zagłębie Records · סוסנוביץ"], "https://zaglebie-records.pages.dev/sosnowiec/lists/?lang=en#/l/I-12", ["Transfer list no. 12", "רשימת העברה מס' 12"]);
-
-const SITE_VERSION = "v5";
+const SITE_VERSION = "v6";
 const VERSIONS: { v: string; date: B; pr: number; title: B; items: B[] }[] = [
+  { v: "v6", date: ["27 Dec 2026", "27 בדצמבר 2026"], pr: 6, title: ["Paternal Studinski and Gerber lines, and newly verified maternal updates", "קווי סטודינסקי וגרבר מצד האב, ועדכונים מאומתים מצד האם"], items: [
+    ["The family tree now joins both halves: Goldblum and Guterman on the maternal side, Studinski and Gerber on the paternal side, meeting in Gidon Studinski, son of Ofer Studinski and Avivit née Goldblum.", "עץ המשפחה מחבר עכשיו את שני החצאים: גולדבלום וגוטרמן מצד האם, סטודינסקי וגרבר מצד האב, ונפגשים בגדעון סטודינסקי, בנם של עופר סטודינסקי ואביבית לבית גולדבלום."],
+    ["Paternal Studinski line: Aryeh (HaKohen) and Esther Studinski, Kohanim buried in Berlin; their son Gidon Studinski, born 1929 in Germany, died 12 Jul 1978 and buried at HaDarom (Holon–Bat Yam).", "קו סטודינסקי מצד האב: אריה (הכהן) ואסתר סטודינסקי, כוהנים הקבורים בברלין; בנם גדעון סטודינסקי, יליד 1929 בגרמניה, נפטר ב־12 ביולי 1978 ונקבר בהדרום (חולון–בת ים)."],
+    ["Paternal Gerber line: Shlomo Gerber, died 4 Jan 1986, and Sarah Gerber, died 11 Feb 1979, both buried at HaDarom; their daughter Rimona Studinski née Gerber, born 1933 in Israel, died 12 Jul 1997 and buried at Yarkon.", "קו גרבר מצד האב: שלמה גרבר, נפטר ב־4 בינואר 1986, ושרה גרבר, נפטרה ב־11 בפברואר 1979, שניהם קבורים בהדרום; בתם רימונה סטודינסקי לבית גרבר, ילידת 1933 בישראל, נפטרה ב־12 ביולי 1997 ונקברה בירקון."],
+    ["Gidon Studinski (b. 1929) and Rimona née Gerber married on 20 Jan 1953 (Tel Aviv-Jaffa Rabbinate no. 87278). Their son Ofer married Avivit née Goldblum.", "גדעון סטודינסקי (יליד 1929) ורימונה לבית גרבר נישאו ב־20 בינואר 1953 (רבנות תל אביב־יפו מס' 87278). בנם עופר נישא לאביבית לבית גולדבלום."],
+    ["Bela Malka Goldblum, née Hershkorn: a second Page of Testimony, Yad Vashem 348722, filed by Tzvi as Bella Goldblum, gives birth in 1890 in Lipno and death at Auschwitz in 1942, alongside page 987797's Treblinka 1942. The two death places are noted, not resolved.", "בלה מלכה גולדבלום לבית הרשקורן: דף עד שני, יד ושם 348722, שמילא צבי לבלה גולדבלום, נותן לידה ב־1890 בליפנו ומוות באושוויץ ב־1942, לצד טרבלינקה 1942 בדף 987797. שני מקומות המוות מצוינים, לא מוכרעים."],
+    ["Malka (Malca) Guterman is now Rachel's mother, from the handwritten relationship line read as 'אמא' on page 1997012 and from the October 1940 Judenrat household note on T64864 naming her as Kalman's wife. Her maiden name remains unknown.", "מלכה (Malca) גוטרמן היא כעת אמה של רחל, לפי שורת הקרבה בכתב יד שנקראת 'אמא' בדף 1997012 ולפי הערת משק הבית ליודנראט מאוקטובר 1940 ב־T64864, שמציינת אותה כאשתו של קלמן. שם הנעורים שלה עדיין לא ידוע."],
+    ["Unnamed relatives from Tzvi's 2006 testimony are shown as labeled nodes, without invented names: Aharon's father and siblings in Piotrków (two brothers and a sister, one brother killed in the 1939 bombing, and that brother's widow), and Bela Malka's two sisters, brother and cousins in Lipno.", "קרובים חסרי שם מעדותו של צבי מ־2006 מוצגים כצמתים מסומנים, בלי שמות מומצאים: אביו של אהרן ואחיו בפיוטרקוב (שני אחים ואחות, אח אחד שנהרג בהפצצה ב־1939, ואלמנתו של אותו אח), ושתי אחיותיה, אחיה ובני דודיה של בלה מלכה בליפנו."],
+    ["Unconfirmed leads stay off the confirmed tree, including Chaim and Esther Studinski in Holon, Hanna Studinski, and unlinked Lipno or Berlin candidates.", "כיוונים לא מאומתים נשארים מחוץ לעץ המאומת, כולל חיים ואסתר סטודינסקי בחולון, חנה סטודינסקי, ומועמדים לא מקושרים מליפנו או מברלין."],
+    ["The tree title, branch colouring and filters, person details, and the Everyone at a glance table and counts now cover Goldblum, Guterman, Studinski and Gerber, in English and Hebrew, on desktop and mobile.", "כותרת העץ, צביעת הענפים והסינון, פרטי האנשים, וטבלת כולם במבט אחד והספירות מכסים עכשיו את גולדבלום, גוטרמן, סטודינסקי וגרבר, באנגלית ובעברית, במחשב ובטלפון."],
+  ] },
   { v: "v5", date: ["21 Dec 2026", "21 בדצמבר 2026"], pr: 5, title: ["Map navigation and in-page section links", "ניווט למפה וקישורים לסעיפים בתוך הדפים"], items: [
     ["The Map / מפה link now opens the map on client-side navigation, without a manual refresh. The map remounts cleanly and resizes after the page change.", "הקישור Map / מפה פותח עכשיו את המפה בניווט בתוך האתר, בלי רענון ידני. המפה נטענת מחדש ומתאימה את גודלה אחרי מעבר הדף."],
     ["Internal links, including Open this chapter / לפרק הזה, now keep their section hash and scroll to the matching heading, below the sticky header.", "קישורים פנימיים, כולל Open this chapter / לפרק הזה, שומרים עכשיו את סימון הסעיף וגוללים לכותרת המתאימה, מתחת לכותרת העליונה הקבועה."],
@@ -757,7 +797,9 @@ const VERSIONS: { v: string; date: B; pr: number; title: B; items: B[] }[] = [
 
 const QUESTIONS: B[] = [
   ["Rachel's 1949 IRO card gives her birthday as 25 May 1923. Does that match what the family remembers? Where was she during the war: a camp, a ghetto or a hiding place?", "כרטיס ה־IRO של רחל מ־1949 נותן את יום הולדתה כ־25 במאי 1923. האם זה תואם את מה שהמשפחה זוכרת? היכן הייתה במלחמה: מחנה, גטו או מסתור?"],
-  ["Is Malka Guterman, born in Chrzanów in 1890, Rachel's mother? Does the family remember the name Malka, or a grandmother from Chrzanów?", "האם מלכה גוטרמן, ילידת חז'נוב 1890, היא אמה של רחל? האם המשפחה זוכרת את השם מלכה, או סבתא מחז'נוב?"],
+  ["Malka Guterman is now treated as Rachel's mother. Does the family know her maiden name, or whether she was born in Chrzanów (her page) or Będzin (the 1943 list)?", "מלכה גוטרמן נחשבת כעת לאמה של רחל. האם המשפחה יודעת את שם הנעורים שלה, או אם נולדה בחז'נוב (הדף שלה) או בבנדין (רשימת 1943)?"],
+  ["Does the family know the names of Aharon's brothers and sister in Piotrków, or of Bela Malka's brother and sisters in Lipno? Tzvi's 2006 testimony names none of them.", "האם המשפחה יודעת את שמות אחיו ואחותו של אהרן בפיוטרקוב, או של אחיה ואחיותיה של בלה מלכה בליפנו? עדותו של צבי מ־2006 אינה נוקבת בשמותיהם."],
+  ["Was Rimona also called Hanna? Are there siblings of Gidon (b. 1929) or of Rimona?", "האם רימונה נקראה גם חנה? האם היו אחים לגדעון (יליד 1929) או לרימונה?"],
   ["Kalman's page lists David (17) and Karola (11) as his children. Does the family remember them? Were they Rachel's full or half siblings, and were there others?", "בדף של קלמן רשומים דוד (17) וקרולה (11) כילדיו. האם המשפחה זוכרת אותם? האם היו אחים מלאים של רחל או אחים למחצה, והאם היו אחים נוספים?"],
   ["Where exactly did Rachel and Tzvi meet, and when did they marry? The records place them in Goslar in 1946–47 and link them to the Belsen camp. Did the family's 'camp' mean Belsen, Goslar itself, or somewhere else?", "היכן בדיוק נפגשו רחל וצבי, ומתי נישאו? הרישומים ממקמים אותם בגוסלר ב־1946–47 וקושרים אותם למחנה בלזן. האם 'המחנה' שבזיכרון המשפחה הוא בלזן, גוסלר עצמה או מקום אחר?"],
   ["Bela (Bella-Malka) was born on 13 April 1947 in Goslar, per the Goslar list. Does that match the family's papers, such as her birth certificate?", "בלה (בלה-מלכה) נולדה ב־13 באפריל 1947 בגוסלר, לפי רשימת גוסלר. האם זה תואם את מסמכי המשפחה, למשל תעודת הלידה שלה?"],
@@ -803,6 +845,7 @@ export default function App() {
   const [mode, setMode] = useState<string>("fate");
   const [sel, setSel] = useState<string>("tzvi");
   const [side, setSide] = useState<string>("all");
+  const [treeSide, setTreeSide] = useState<string>("all");
   const [who, setWho] = useState<string>("all");
   const [place, setPlace] = useState<string>("all");
   const [hist, setHist] = useState<boolean>(true);
@@ -985,7 +1028,7 @@ export default function App() {
     const p = PP(id);
     const col = colorOf(p);
     const on = sel === id && treeOpen;
-    const dashed = p.ev === "possible";
+    const dashed = p.ev === "possible" || !!p.unnamed;
     const fc = FATE_COL[p.fate];
     const hollow = p.fate === "unknown" || p.fate === "family";
     return (
@@ -1024,11 +1067,16 @@ export default function App() {
     </div>
   );
   const legendItems: { l: B; col: string; hollow?: boolean; dashed?: boolean }[] =
-    mode === "fate" ? [{ l: FATE_L.survived, col: C.survived }, { l: FATE_L.murdered, col: C.murdered }, { l: FATE_L.unknown, col: C.unknown, hollow: true }, { l: FATE_L.family, col: C.next }]
-    : mode === "evidence" ? [{ l: ["Confirmed by a record", "מאומת ברישום"], col: C.confirmed }, { l: EV_LABEL.probable, col: C.probable }, { l: ["Possible (dashed outline)", "אפשרי (מסגרת מקווקוות)"], col: C.possible, dashed: true }, { l: EV_LABEL.family, col: C.family }]
-    : [{ l: BR_L.goldblum, col: C.goldblum }, { l: BR_L.hershkorn, col: C.hershkorn }, { l: BR_L.guterman, col: C.guterman }, { l: BR_L.next, col: C.next }];
-  const listPeople = PEOPLE.filter((p) => side === "all" || (side === "goldblum" ? p.branch === "goldblum" || p.branch === "hershkorn" : p.branch === "guterman"));
-  const fateDot = (f: Fate) => <span style={{ width: 9, height: 9, borderRadius: 999, background: f === "unknown" ? "transparent" : FATE_COL[f], border: `2px solid ${FATE_COL[f]}`, display: "inline-block" }} />;
+    mode === "fate" ? [{ l: FATE_L.survived, col: C.survived }, { l: FATE_L.murdered, col: C.murdered }, { l: FATE_L.died, col: C.died }, { l: FATE_L.unknown, col: C.unknown, hollow: true }, { l: FATE_L.family, col: C.next }]
+    : mode === "evidence" ? [{ l: ["Confirmed by a record", "מאומת ברישום"], col: C.confirmed }, { l: EV_LABEL.probable, col: C.probable }, { l: EV_LABEL.memoir, col: C.memoir }, { l: ["Possible or unnamed (dashed outline)", "אפשרי או ללא שם (מסגרת מקווקוות)"], col: C.possible, dashed: true }, { l: EV_LABEL.family, col: C.family }]
+    : [{ l: BR_L.goldblum, col: C.goldblum }, { l: BR_L.hershkorn, col: C.hershkorn }, { l: BR_L.guterman, col: C.guterman }, { l: BR_L.studinski, col: C.studinski }, { l: BR_L.gerber, col: C.gerber }, { l: BR_L.next, col: C.next }];
+  const onMaternal = (p: Person) => p.branch === "goldblum" || p.branch === "hershkorn" || p.branch === "guterman";
+  const onPaternal = (p: Person) => p.branch === "studinski" || p.branch === "gerber";
+  const matchSide = (p: Person, value: string) => value === "all" || (value === "goldblum" ? p.branch === "goldblum" || p.branch === "hershkorn" : value === "maternal" ? onMaternal(p) : value === "paternal" ? onPaternal(p) : p.branch === value);
+  const listPeople = PEOPLE.filter((p) => matchSide(p, side));
+  const sideCount = (value: string) => PEOPLE.filter((p) => matchSide(p, value)).length;
+  const showBranch = (key: string) => treeSide === "all" || treeSide === key || (treeSide === "maternal" && (key === "goldblum" || key === "guterman")) || (treeSide === "paternal" && (key === "studinski" || key === "gerber")) || (treeSide === "join" && key === "join");
+  const fateDot = (f: Fate) => <span style={{ width: 9, height: 9, borderRadius: 999, background: f === "unknown" || f === "family" ? "transparent" : FATE_COL[f], border: `2px solid ${FATE_COL[f]}`, display: "inline-block" }} />;
 
   // ---------- Timeline ----------
   const shown = EVENTS.filter((e) => (who === "all" || e.who.includes(who as Who)) && (place === "all" || e.pl.includes(place)) && (hist || !e.who.includes("history")));
@@ -1244,6 +1292,7 @@ export default function App() {
         { label: x(["Fate", "גורל"]), value: <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>{fateDot(sp.fate)}{x(sp.ft)}</span> },
         { label: x(["Evidence", "ראיות"]), value: <Badge he={he} ev={sp.ev} /> },
       ]} />
+      {sp.unnamed ? <Callout lead={x(["Unnamed", "ללא שם"])}>{x(["This relative is recorded from Tzvi's 2006 testimony. No name is given in that source, and none is invented here.", "הקרוב הזה מתועד מעדותו של צבי מ־2006. במקור זה לא נמסר שם, ולא הומצא כאן שם."])}</Callout> : null}
       <BulletList items={sp.facts.map((f) => x(f))} />
       {sp.facts.some((f) => f[0].includes("Płocka")) ? <MapLinks he={he} places={[...PLACE_LINKS.lipno, ...PLACE_LINKS.plocka]} /> : null}
       {docStrip(["Documents", "מסמכים"], docsFor(sp.id))}
@@ -1333,7 +1382,7 @@ export default function App() {
               {([
                 ["tzvi", ["His life, an interactive wartime route, the 2006 video testimony and his 1988 memoir in his own words.", "חייו, מסלול המלחמה האינטראקטיבי, עדות הווידאו מ־2006 וזיכרונותיו מ־1988 במילותיו שלו."]],
                 ["rachel", ["Her Guterman family in Sosnowiec, what is known and not yet known, and the town's wartime history.", "משפחת גוטרמן בסוסנוביץ, מה ידוע ומה עדיין לא, ותולדות העיר במלחמה."]],
-                ["tree", ["Both families in one interactive tree. Colour it by fate, evidence or branch; select anyone for their records.", "שתי המשפחות בעץ אינטראקטיבי אחד. צבעו לפי גורל, ראיות או ענף; בחרו אדם כדי לראות את הרישומים."]],
+                ["tree", ["Maternal Goldblum and Guterman, and paternal Studinski and Gerber, in one interactive tree. Colour it by fate, evidence or branch; select anyone for their details.", "גולדבלום וגוטרמן מצד האם, וסטודינסקי וגרבר מצד האב, בעץ אינטראקטיבי אחד. צבעו לפי גורל, ראיות או ענף; בחרו אדם כדי לראות את פרטיו."]],
                 ["timeline", ["52 events from 1887 to 2007 and both wartime routes, filterable by person and place.", "52 אירועים מ־1887 עד 2007 ושני מסלולי המלחמה, עם סינון לפי אדם ומקום."]],
                 ["sources", ["Every scan, with filters by person and era, plus where the sources differ and questions still open.", "כל סריקה, עם סינון לפי אדם ותקופה, וגם היכן המקורות חלוקים ושאלות שעדיין פתוחות."]],
               ] as [Tab, B][]).map(([k, txt]) => {
@@ -1490,7 +1539,7 @@ export default function App() {
                 <Table columns={[x(["Name", "שם"]), x(["Relationship", "קרבה"]), x(["Fate (per the page)", "גורל (לפי הדף)"])]}
                   rows={([
                     [["Aharon Eliahu", "אהרן אליהו"], ["Father, age 50", "אב, בן 50"], ["Treblinka, 1942", "טרבלינקה, 1942"]],
-                    [["Bela Malka, née Hershkorn", "בלה מלכה לבית הרשקורן"], ["Mother, age 42", "אם, בת 42"], ["Treblinka, 1942", "טרבלינקה, 1942"]],
+                    [["Bela Malka, née Hershkorn", "בלה מלכה לבית הרשקורן"], ["Mother, age 42; born 1890 in Lipno on a second page", "אם, בת 42; ילידת 1890 בליפנו לפי דף שני"], ["1942: Treblinka on one page, Auschwitz on the other", "1942: טרבלינקה בדף אחד, אושוויץ בדף השני"]],
                     [["Dov David (Bolek)", "דב דוד (בולק)"], ["Brother, born 1921", "אח, יליד 1921"], ["Auschwitz, 1942", "אושוויץ, 1942"]],
                     [["Shoshana", "שושנה"], ["Sister, born 1923", "אחות, ילידת 1923"], ["Auschwitz, 1942", "אושוויץ, 1942"]],
                     [["Rakhel", "רחל"], ["Sister, age 19", "אחות, בת 19"], ["Treblinka, 1942", "טרבלינקה, 1942"]],
@@ -1642,7 +1691,7 @@ export default function App() {
                 <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
                   <Badge he={he} ev="confirmed" label={x(["The household is confirmed by two wartime records", "משק הבית מאומת בשני רישומים מימי המלחמה"])} />
                 </div>
-                <Text>{x(["October 1940: a Judenrat support request (T64864) is addressed to Kalma Guterman at Modrzejowska 31 (Modrowgasse 31). It names his confiscated property as a shoe shop at Modrzejowska 29, which matches 'shoe merchant' on his Yad Vashem Page of Testimony. A note on the reverse, dated 7 October 1940, says that his household consists of his wife Malka Guterman and 3 minor children aged 12, 17 and 19. That Malka was Kalman’s wife supports her being Rachel’s mother, though it does not prove it.", "אוקטובר 1940: בקשת תמיכה ליודנראט (T64864) מופנית לקלמה גוטרמן ברחוב מוג'ז'יובסקה 31 (Modrowgasse 31). הרכוש שהוחרם ממנו מתואר כחנות נעליים ברחוב מוג'ז'יובסקה 29, מה שמתאים ל'סוחר נעליים' בדף העד שלו ביד ושם. בהערה בגב הטופס, מ־7 באוקטובר 1940, נכתב שבמשק ביתו גרים אשתו מלכה גוטרמן ושלושה ילדים קטינים בני 12, 17 ו־19. העובדה שמלכה הייתה אשתו של קלמן מחזקת את ההשערה שהייתה אמה של רחל, אך אינה מוכיחה אותה."])}</Text>
+                <Text>{x(["October 1940: a Judenrat support request (T64864) is addressed to Kalma Guterman at Modrzejowska 31 (Modrowgasse 31). It names his confiscated property as a shoe shop at Modrzejowska 29, which matches 'shoe merchant' on his Yad Vashem Page of Testimony. A note on the reverse, dated 7 October 1940, says that his household consists of his wife Malka Guterman and 3 minor children aged 12, 17 and 19. Together with the handwritten 'אמא' on the page Rachel filed, Malka is treated as Rachel's mother. Her maiden name remains unknown.", "אוקטובר 1940: בקשת תמיכה ליודנראט (T64864) מופנית לקלמה גוטרמן ברחוב מוג'ז'יובסקה 31 (Modrowgasse 31). הרכוש שהוחרם ממנו מתואר כחנות נעליים ברחוב מוג'ז'יובסקה 29, מה שמתאים ל'סוחר נעליים' בדף העד שלו ביד ושם. בהערה בגב הטופס, מ־7 באוקטובר 1940, נכתב שבמשק ביתו גרים אשתו מלכה גוטרמן ושלושה ילדים קטינים בני 12, 17 ו־19. יחד עם 'אמא' בכתב יד בדף שמילאה רחל, מלכה נחשבת לאמה של רחל. שם הנעורים שלה עדיין לא ידוע."])}</Text>
                 <MapLinks he={he} places={PLACE_LINKS.sosnowiec.filter((place) => place.query.includes("Modrzejowska"))} />
                 <div dir={dir} style={{ border: `1px solid ${t.border.default}`, borderRadius: 12, padding: "14px 16px", display: "grid", gap: 10 }}>
                   <div style={{ ...t.font.body1, fontWeight: 600, color: t.text.primary }}>{x(["Translation of the letter", "תרגום המכתב"])}</div>
@@ -1732,58 +1781,118 @@ export default function App() {
 
       {tab === "tree" ? (
         <Fragment>
-          <Section id="family-tree" heading={x(["Family tree: Goldblum and Guterman", "עץ המשפחה: גולדבלום וגוטרמן"])} caption={x(["Select anyone to open their details beside that person. Colour the tree by fate, by how strong the evidence is, or by family branch.", "בחרו אדם כדי לפתוח את פרטיו ליד אותו אדם. צבעו את העץ לפי גורל, לפי חוזק הראיות או לפי ענף המשפחה."])}>
+          <Section id="family-tree" heading={x(["Family tree: Goldblum, Guterman, Studinski and Gerber", "עץ המשפחה: גולדבלום, גוטרמן, סטודינסקי וגרבר"])} caption={x(["Maternal Goldblum–Guterman and paternal Studinski–Gerber meet in Gidon. Select anyone to open their details. Colour the tree by fate, by how strong the evidence is, or by family branch. Unnamed relatives from Tzvi's testimony are labeled and given no invented names.", "גולדבלום–גוטרמן מצד האם וסטודינסקי–גרבר מצד האב נפגשים בגדעון. בחרו אדם כדי לפתוח את פרטיו. צבעו את העץ לפי גורל, לפי חוזק הראיות או לפי ענף המשפחה. קרובים חסרי שם מעדותו של צבי מסומנים, בלי שמות מומצאים."])}>
             <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}>
               <Segmented options={[{ value: "fate", label: x(["Colour by fate", "צבע לפי גורל"]) }, { value: "evidence", label: x(["By evidence", "לפי ראיות"]) }, { value: "branch", label: x(["By branch", "לפי ענף"]) }]} value={mode} onChange={(v: string) => setMode(v)} />
               <div style={{ display: "flex", flexWrap: "wrap", gap: 14 }}>
                 {legendItems.map((l) => keyItem(x(l.l), l.col, l.hollow || l.dashed, l.dashed))}
               </div>
             </div>
-            <div className="tree-board" dir={dir} style={{ marginTop: 16 }}>
-              <div className="tree-branch">
+            <div dir={dir} style={{ marginTop: 12 }}>
+              <Segmented options={[
+                { value: "all", label: x(["All branches", "כל הענפים"]) },
+                { value: "maternal", label: x(["Maternal", "מצד האם"]) },
+                { value: "goldblum", label: x(["Goldblum", "גולדבלום"]) },
+                { value: "guterman", label: x(["Guterman", "גוטרמן"]) },
+                { value: "paternal", label: x(["Paternal", "מצד האב"]) },
+                { value: "studinski", label: x(["Studinski", "סטודינסקי"]) },
+                { value: "gerber", label: x(["Gerber", "גרבר"]) },
+                { value: "join", label: x(["Joining generation", "דור החיבור"]) },
+              ]} value={treeSide} onChange={(v: string) => setTreeSide(v)} />
+            </div>
+            <div className={`tree-board${treeSide === "all" ? "" : " is-filtered"}`} dir={dir} style={{ marginTop: 16 }}>
+              {showBranch("goldblum") ? (
+              <div className="tree-branch" data-branch="goldblum">
                 <h3>{x(["Goldblum", "גולדבלום"])}</h3>
                 <p className="caption">{x(["Lipno · Tzvi's family", "ליפנו · משפחת צבי"])}</p>
                 <div className="gen-label">{x(["Grandparents", "סבים"])}</div>
                 {row(["hershkorn"], "gold")}
                 {vline}
+                <div className="gen-label">{x(["Unnamed relatives, mother's side", "קרובים ללא שם, מצד האם"])}</div>
+                {row(["bela-kin"], "gold")}
+                {vline}
                 <div className="gen-label">{x(["Parents", "הורים"])}</div>
                 {row(["aharon", "bela"], "gold", ["married", "נשואים"])}
+                {vline}
+                <div className="gen-label">{x(["Unnamed relatives, father's side", "קרובים ללא שם, מצד האב"])}</div>
+                {row(["aharon-father", "aharon-siblings", "aharon-widow"], "gold")}
                 {vline}
                 <div className="gen-label">{x(["Children", "ילדים"])}</div>
                 {kids(GOLDBLUM_KIDS, "gold")}
               </div>
-              <div className="tree-branch">
+              ) : null}
+              {showBranch("guterman") ? (
+              <div className="tree-branch" data-branch="guterman">
                 <h3>{x(["Guterman", "גוטרמן"])}</h3>
                 <p className="caption">{x(["Sosnowiec · Rachel's family", "סוסנוביץ · משפחת רחל"])}</p>
                 <div className="gen-label">{x(["Grandparents", "סבים"])}</div>
                 {row(["gutgp"], "gut")}
                 {vline}
                 <div className="gen-label">{x(["Parents", "הורים"])}</div>
-                {row(["kalman", "malka"], "gut", ["possibly with", "אולי עם"])}
+                {row(["kalman", "malka"], "gut", ["married", "נשואים"])}
                 {vline}
                 <div className="gen-label">{x(["Children", "ילדים"])}</div>
                 {kids(GUTERMAN_KIDS, "gut")}
               </div>
-              <div className="tree-branch">
-                <h3>{x(["After the war", "אחרי המלחמה"])}</h3>
-                <p className="caption">{x(["Germany, then Israel from 1949", "גרמניה, ומ־1949 ישראל"])}</p>
-                <div className="gen-label">{x(["Tzvi and Rachel", "צבי ורחל"])}</div>
+              ) : null}
+              {showBranch("studinski") ? (
+              <div className="tree-branch" data-branch="studinski">
+                <h3>{x(["Studinski", "סטודינסקי"])}</h3>
+                <p className="caption">{x(["Berlin / Germany / Tel Aviv · Gidon's father's family", "ברלין / גרמניה / תל אביב · משפחת אביו של גדעון"])}</p>
+                <div className="gen-label">{x(["Great-grandparents", "סבא רבא וסבתא רבתא"])}</div>
+                {row(["aryeh", "esther"], "stu", ["married", "נשואים"])}
+                {vline}
+                <div className="gen-label">{x(["Grandfather", "סבא"])}</div>
+                {row(["gidon-sr"], "stu")}
+                {vline}
+                <div className="gen-label">{x(["Son", "בן"])}</div>
+                {row(["ofer"], "stu")}
+              </div>
+              ) : null}
+              {showBranch("gerber") ? (
+              <div className="tree-branch" data-branch="gerber">
+                <h3>{x(["Gerber", "גרבר"])}</h3>
+                <p className="caption">{x(["Tel Aviv · Rimona's family", "תל אביב · משפחתה של רימונה"])}</p>
+                <div className="gen-label">{x(["Great-grandparents", "סבא רבא וסבתא רבתא"])}</div>
+                {row(["shlomo", "sarah"], "ger", ["married", "נשואים"])}
+                {vline}
+                <div className="gen-label">{x(["Grandmother", "סבתא"])}</div>
+                {row(["rimona"], "ger")}
+              </div>
+              ) : null}
+              {showBranch("join") || treeSide === "all" || treeSide === "maternal" || treeSide === "paternal" ? (
+              <div className="tree-branch tree-join" data-branch="join">
+                <h3>{x(["The two halves meet", "שני החצאים נפגשים"])}</h3>
+                <p className="caption">{x(["Maternal Goldblum–Guterman and paternal Studinski–Gerber", "גולדבלום–גוטרמן מצד האם וסטודינסקי–גרבר מצד האב"])}</p>
+                <div className="gen-label">{x(["Maternal grandparents", "סבא וסבתא מצד האם"])}</div>
                 {row(["tzvi", "rachel"], "after", ["married after the war; in Goslar by 1947", "נישאו אחרי המלחמה; בגוסלר עד 1947"])}
                 {vline}
-                <div className="gen-label">{x(["Daughters", "בנות"])}</div>
-                {row(["belad", "avivit"], "after")}
+                <div className="gen-label">{x(["Paternal grandparents", "סבא וסבתא מצד האב"])}</div>
+                {row(["gidon-sr", "rimona"], "after", ["married 20 Jan 1953, Tel Aviv-Jaffa", "נישאו ב־20 בינואר 1953, תל אביב־יפו"])}
                 {vline}
-                <div className="gen-label">{x(["Grandson", "נכד"])}</div>
+                <div className="gen-label">{x(["Parents", "הורים"])}</div>
+                {row(["avivit", "ofer"], "after", ["married", "נשואים"])}
+                {row(["belad"], "after")}
+                {vline}
+                <div className="gen-label">{x(["Gidon", "גדעון"])}</div>
                 {row(["gidon"], "after")}
               </div>
+              ) : null}
             </div>
             {treeOpen ? <Sheet closeLabel={x(["Close", "סגירה"])} onClose={() => setTreeOpen(false)}>{personDetail}</Sheet> : null}
           </Section>
-          <Section id="everyone" heading={x(["Everyone at a glance", "כולם במבט אחד"])}>
-            <Segmented options={[{ value: "all", label: x(["Everyone", "כולם"]), count: PEOPLE.length }, { value: "goldblum", label: x(["Goldblum side", "צד גולדבלום"]) }, { value: "guterman", label: x(["Guterman side", "צד גוטרמן"]) }]} value={side} onChange={(v: string) => setSide(v)} />
+          <Section id="everyone" heading={x(["Everyone at a glance", "כולם במבט אחד"])} caption={he ? `מוצגים ${listPeople.length} מתוך ${PEOPLE.length} רשומות.` : `Showing ${listPeople.length} of ${PEOPLE.length} entries.`}>
+            <Segmented options={[
+              { value: "all", label: x(["Everyone", "כולם"]), count: PEOPLE.length },
+              { value: "goldblum", label: x(["Goldblum", "גולדבלום"]), count: sideCount("goldblum") },
+              { value: "guterman", label: x(["Guterman", "גוטרמן"]), count: sideCount("guterman") },
+              { value: "studinski", label: x(["Studinski", "סטודינסקי"]), count: sideCount("studinski") },
+              { value: "gerber", label: x(["Gerber", "גרבר"]), count: sideCount("gerber") },
+              { value: "next", label: x(["Next generation", "הדור הבא"]), count: sideCount("next") },
+            ]} value={side} onChange={(v: string) => setSide(v)} />
             <Table columns={[x(["Person", "אדם"]), x(["Relationship", "קרבה"]), x(["In brief", "בקצרה"]), x(["Fate", "גורל"]), x(["Evidence", "ראיות"])]}
-              rows={listPeople.map((p) => [x(p.n), x(p.role), x(p.line), <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>{fateDot(p.fate)}{x(FATE_L[p.fate])}</span>, <Badge he={he} ev={p.ev} />])} />
-            <Text>{x(["Facts come from Yad Vashem Pages of Testimony, mostly filed by Tzvi and Rachel themselves, from Tzvi's survivor registration and video testimony, and from his 1988 memoir.", "העובדות לקוחות מדפי עד ביד ושם, רובם שמילאו צבי ורחל עצמם, מרישום הניצולים ועדות הווידאו של צבי ומזיכרונותיו מ־1988. איות עברי של שמות שמופיעים רק באותיות לטיניות הוא תעתיק שלנו."])}</Text>
+              rows={listPeople.map((p) => [x(p.n), x(p.role), x(p.line), <span style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>{fateDot(p.fate)}{x(FATE_ONE[p.fate])}</span>, <Badge he={he} ev={p.ev} />])} />
+            <Text>{x(["Facts come from Yad Vashem Pages of Testimony, mostly filed by Tzvi and Rachel themselves, from Tzvi's survivor registration and video testimony, from his 1988 memoir, from the 1953 marriage certificate, and from the Gush Dan burial list. Unnamed relatives are taken from the 2006 testimony and are not given invented names. Grouped cards, such as a couple or unnamed siblings, count as one entry.", "העובדות לקוחות מדפי עד ביד ושם, רובם שמילאו צבי ורחל עצמם, מרישום הניצולים ועדות הווידאו של צבי, מזיכרונותיו מ־1988, מתעודת הנישואים מ־1953 ומרשימת הקבורה של גוש דן. קרובים חסרי שם לקוחים מהעדות מ־2006 ואינם מקבלים שמות מומצאים. כרטיס מקובץ, כמו זוג או אחים חסרי שם, נספר כרשומה אחת."])}</Text>
           </Section>
         </Fragment>
       ) : null}
