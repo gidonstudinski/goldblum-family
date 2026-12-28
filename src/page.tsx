@@ -766,6 +766,8 @@ const VERSIONS: { v: string; date: B; pr: number; title: B; items: B[] }[] = [
     ["Unnamed relatives from Tzvi's 2006 testimony are shown as labeled nodes, without invented names: Aharon's father and siblings in Piotrków (two brothers and a sister, one brother killed in the 1939 bombing, and that brother's widow), and Bela Malka's two sisters, brother and cousins in Lipno.", "קרובים חסרי שם מעדותו של צבי מ־2006 מוצגים כצמתים מסומנים, בלי שמות מומצאים: אביו של אהרן ואחיו בפיוטרקוב (שני אחים ואחות, אח אחד שנהרג בהפצצה ב־1939, ואלמנתו של אותו אח), ושתי אחיותיה, אחיה ובני דודיה של בלה מלכה בליפנו."],
     ["Unconfirmed leads stay off the confirmed tree, including Chaim and Esther Studinski in Holon, Hanna Studinski, and unlinked Lipno or Berlin candidates.", "כיוונים לא מאומתים נשארים מחוץ לעץ המאומת, כולל חיים ואסתר סטודינסקי בחולון, חנה סטודינסקי, ומועמדים לא מקושרים מליפנו או מברלין."],
     ["The tree title, branch colouring and filters, person details, and the Everyone at a glance table and counts now cover Goldblum, Guterman, Studinski and Gerber, in English and Hebrew, on desktop and mobile.", "כותרת העץ, צביעת הענפים והסינון, פרטי האנשים, וטבלת כולם במבט אחד והספירות מכסים עכשיו את גולדבלום, גוטרמן, סטודינסקי וגרבר, באנגלית ובעברית, במחשב ובטלפון."],
+    ["In The two halves meet / שני החצאים נפגשים, the maternal and paternal grandparent couples now sit side by side as the same generation. Each couple leads down to its own children: Tzvi and Rachel to Bela and Avivit, and Gidon (b. 1929) and Rimona to Ofer. Avivit and Ofer then appear as Gidon's parents. Bela is not on that parent–child line.", "בשני החצאים נפגשים, זוגות הסבים מצד האם ומצד האב יושבים עכשיו זה לצד זה כאותו דור. כל זוג יורד אל ילדיו: צבי ורחל אל בלה ואביבית, וגדעון (יליד 1929) ורימונה אל עופר. אחר כך אביבית ועופר מופיעים כהוריו של גדעון. בלה אינה על קו ההורים־ילדים הזה."],
+    ["On the Goldblum branch, unnamed collateral relatives from testimony are no longer placed in the vertical parent–child chain. Aharon's unnamed father sits with the grandparents; his siblings, the widow, and Bela Malka's Lipno relatives are a side grouping of the parents' generation. Every vertical connector is a parent-to-child step.", "בענף גולדבלום, קרובים צדדיים ללא שם מן העדות אינם מוצבים עוד בשרשרת האנכית של הורים וילדים. אביו חסר השם של אהרן יושב עם הסבים; אחיו, האלמנה וקרוביה של בלה מלכה בליפנו הם קיבוץ צדדי של דור ההורים. כל מחבר אנכי הוא צעד מהורה לילד."],
   ] },
   { v: "v5", date: ["21 Dec 2026", "21 בדצמבר 2026"], pr: 5, title: ["Map navigation and in-page section links", "ניווט למפה וקישורים לסעיפים בתוך הדפים"], items: [
     ["The Map / מפה link now opens the map on client-side navigation, without a manual refresh. The map remounts cleanly and resizes after the page change.", "הקישור Map / מפה פותח עכשיו את המפה בניווט בתוך האתר, בלי רענון ידני. המפה נטענת מחדש ומתאימה את גודלה אחרי מעבר הדף."],
@@ -1033,7 +1035,7 @@ export default function App() {
     const hollow = p.fate === "unknown" || p.fate === "family";
     return (
       <button key={id} className="person-card" onClick={() => choosePerson(id)} aria-pressed={on} aria-expanded={on} dir={dir}
-        style={{ display: "flex", gap: 8, alignItems: "flex-start", textAlign: "start", cursor: "pointer", font: "inherit", color: t.text.primary, background: col + (on ? "38" : "16"), border: `${on ? 2 : 1}px ${dashed ? "dashed" : "solid"} ${on ? col : col + "99"}`, borderInlineStart: `5px solid ${col}`, borderRadius: 12, padding: compact ? "7px 10px" : "9px 12px", minWidth: 0, flex: compact ? "1 1 128px" : "1 1 170px", maxWidth: 250, boxShadow: on ? `0 0 0 3px ${col}33` : "none", transition: t.motion.hover }}>
+        style={{ display: "flex", gap: 8, alignItems: "flex-start", textAlign: "start", cursor: "pointer", font: "inherit", color: t.text.primary, background: col + (on ? "38" : "16"), border: `${on ? 2 : 1}px ${dashed ? "dashed" : "solid"} ${on ? col : col + "99"}`, borderInlineStart: `5px solid ${col}`, borderRadius: 12, padding: compact ? "7px 10px" : "9px 12px", minWidth: 0, flex: compact ? "1 1 128px" : "1 1 160px", maxWidth: 280, boxShadow: on ? `0 0 0 3px ${col}33` : "none", transition: t.motion.hover }}>
         <span title={x(FATE_L[p.fate])} style={{ flex: "0 0 auto", width: 9, height: 9, borderRadius: 999, background: hollow ? "transparent" : fc, border: `2px solid ${fc}`, marginTop: 6 }} />
         <span style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           <span style={{ ...t.font.body2, fontWeight: 600 }}>{x(p.n)}</span>
@@ -1043,15 +1045,30 @@ export default function App() {
       </button>
     );
   };
-  const vline = <div style={{ width: 2, height: 16, background: t.border.strong, margin: "0 auto" }} />;
+  const vline = <div className="tree-vline" aria-hidden="true" />;
   const row = (ids: string[], group: string, joiner?: B) => (
-    <div dir={dir} style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", alignItems: "stretch" }}>
+    <div className={joiner ? "tree-couple" : undefined} dir={dir} style={{ display: "flex", flexWrap: joiner ? "nowrap" : "wrap", gap: 8, justifyContent: "center", alignItems: "stretch" }}>
       {ids.map((id, i) => (
         <Fragment key={id}>
-          {i > 0 && joiner ? <span style={{ alignSelf: "center", ...t.font.caption, color: t.text.tertiary }}>{x(joiner)}</span> : null}
+          {i > 0 && joiner ? <span className="tree-joiner" style={{ alignSelf: "center", ...t.font.caption, color: t.text.tertiary }}>{x(joiner)}</span> : null}
           {card(id, group)}
         </Fragment>
       ))}
+    </div>
+  );
+  const peers = (items: { label: B; body: ReactNode }[]) => (
+    <div className="tree-peers" dir={dir}>
+      {items.map((item) => (
+        <div key={item.label[0]} className="tree-peer">
+          <div className="gen-label">{x(item.label)}</div>
+          {item.body}
+        </div>
+      ))}
+    </div>
+  );
+  const descend = (count: number) => (
+    <div className="tree-descend" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => <span key={i} className="tree-vline" />)}
     </div>
   );
   const kids = (ids: string[], group: string) => (
@@ -1805,20 +1822,21 @@ export default function App() {
               <div className="tree-branch" data-branch="goldblum">
                 <h3>{x(["Goldblum", "גולדבלום"])}</h3>
                 <p className="caption">{x(["Lipno · Tzvi's family", "ליפנו · משפחת צבי"])}</p>
-                <div className="gen-label">{x(["Grandparents", "סבים"])}</div>
-                {row(["hershkorn"], "gold")}
-                {vline}
-                <div className="gen-label">{x(["Unnamed relatives, mother's side", "קרובים ללא שם, מצד האם"])}</div>
-                {row(["bela-kin"], "gold")}
-                {vline}
+                {peers([
+                  { label: ["Father's father, unnamed", "אבי האב, ללא שם"], body: row(["aharon-father"], "gold") },
+                  { label: ["Mother's parents", "הורי האם"], body: row(["hershkorn"], "gold") },
+                ])}
+                {descend(2)}
                 <div className="gen-label">{x(["Parents", "הורים"])}</div>
                 {row(["aharon", "bela"], "gold", ["married", "נשואים"])}
                 {vline}
-                <div className="gen-label">{x(["Unnamed relatives, father's side", "קרובים ללא שם, מצד האב"])}</div>
-                {row(["aharon-father", "aharon-siblings", "aharon-widow"], "gold")}
-                {vline}
                 <div className="gen-label">{x(["Children", "ילדים"])}</div>
                 {kids(GOLDBLUM_KIDS, "gold")}
+                <div className="tree-collateral" dir={dir}>
+                  <div className="gen-label">{x(["Collateral relatives, off the parent–child line", "קרובים צדדיים, מחוץ לקו ההורים־ילדים"])}</div>
+                  <p className="caption">{x(["From Tzvi's testimony. Aharon's siblings and the widow belong with the parents' generation; Bela Malka's Lipno relatives include her siblings and cousins. Shown beside the line, not as a generation between parents and children. No names were given.", "מעדותו של צבי. אחיו של אהרן והאלמנה שייכים לדור ההורים; קרוביה של בלה מלכה בליפנו כוללים את אחיה, אחיותיה ובני דודיה. מוצגים לצד הקו, לא כדור בין הורים לילדים. לא נמסרו שמות."])}</p>
+                  {row(["aharon-siblings", "aharon-widow", "bela-kin"], "gold")}
+                </div>
               </div>
               ) : null}
               {showBranch("guterman") ? (
@@ -1864,15 +1882,25 @@ export default function App() {
               <div className="tree-branch tree-join" data-branch="join">
                 <h3>{x(["The two halves meet", "שני החצאים נפגשים"])}</h3>
                 <p className="caption">{x(["Maternal Goldblum–Guterman and paternal Studinski–Gerber", "גולדבלום–גוטרמן מצד האם וסטודינסקי–גרבר מצד האב"])}</p>
-                <div className="gen-label">{x(["Maternal grandparents", "סבא וסבתא מצד האם"])}</div>
-                {row(["tzvi", "rachel"], "after", ["married after the war; in Goslar by 1947", "נישאו אחרי המלחמה; בגוסלר עד 1947"])}
-                {vline}
-                <div className="gen-label">{x(["Paternal grandparents", "סבא וסבתא מצד האב"])}</div>
-                {row(["gidon-sr", "rimona"], "after", ["married 20 Jan 1953, Tel Aviv-Jaffa", "נישאו ב־20 בינואר 1953, תל אביב־יפו"])}
-                {vline}
+                <div className="tree-peers" dir={dir}>
+                  <div className="tree-peer">
+                    <div className="gen-label">{x(["Maternal grandparents", "סבא וסבתא מצד האם"])}</div>
+                    {row(["tzvi", "rachel"], "after", ["married", "נשואים"])}
+                    {vline}
+                    <div className="gen-label">{x(["Daughters of Tzvi and Rachel", "בנותיהם של צבי ורחל"])}</div>
+                    {row(["belad", "avivit"], "after", ["sisters", "אחיות"])}
+                  </div>
+                  <div className="tree-peer">
+                    <div className="gen-label">{x(["Paternal grandparents", "סבא וסבתא מצד האב"])}</div>
+                    {row(["gidon-sr", "rimona"], "after", ["married", "נשואים"])}
+                    {vline}
+                    <div className="gen-label">{x(["Son of Gidon and Rimona", "בנם של גדעון ורימונה"])}</div>
+                    {row(["ofer"], "after")}
+                  </div>
+                </div>
+                <p className="caption tree-join-note">{x(["Bela is Avivit's sister. Avivit and Ofer are Gidon's parents.", "בלה היא אחותה של אביבית. אביבית ועופר הם הוריו של גדעון."])}</p>
                 <div className="gen-label">{x(["Parents", "הורים"])}</div>
                 {row(["avivit", "ofer"], "after", ["married", "נשואים"])}
-                {row(["belad"], "after")}
                 {vline}
                 <div className="gen-label">{x(["Gidon", "גדעון"])}</div>
                 {row(["gidon"], "after")}
