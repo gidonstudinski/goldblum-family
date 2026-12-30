@@ -64,7 +64,7 @@ export const PLACE_LINKS = {
     { label: ["Netanya", "נתניה"], query: "Netanya, Israel", lat: 32.3286181, lng: 34.8566246 },
     { label: ["Shikun Vatikim cemetery", "בית העלמין שיכון ותיקים"], query: "Shikun Vatikim cemetery, Netanya, Israel", lat: 32.2975186, lng: 34.8821721 },
   ],
-  plocka: [{ label: ["Płocka Street, Lipno", "רחוב פלוצקה, ליפנו"], query: "Płocka Street, Lipno, Poland" }],
+  plocka: [{ label: ["Józefa Piłsudskiego, Lipno (prewar Płocka Street; house number unknown)", "Józefa Piłsudskiego, ליפנו (רחוב פלוצקה שלפני המלחמה; מספר הבית לא ידוע)"], query: "Józefa Piłsudskiego, Lipno, Poland" }],
 };
 
 const TZVI_PATH = ["lipno", "piotrkow", "ostrowiec", "auschwitz", "buchenwald", "nordhausen", "goslar", "israel"];

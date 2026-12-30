@@ -1300,6 +1300,18 @@ html[lang="he"] .hero-kicker { letter-spacing: 0.04em; text-transform: none; }
   margin: 12px 0 4px;
   text-align: center;
 }
+.tree-lineages { display: grid; gap: 12px; }
+.tree-lineage {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 10px 12px;
+  background: var(--bg-subtle);
+}
+.tree-lineage .person-card { max-width: none !important; }
+@media (min-width: 700px) {
+  .tree-lineages { grid-template-columns: 1fr 1fr; }
+}
 @media (min-width: 700px) {
   .tree-peers { grid-template-columns: 1fr 1fr; }
 }
