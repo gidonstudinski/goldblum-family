@@ -754,8 +754,11 @@ const TODO: { tx: B; done: boolean; m?: B }[] = [
   { tx: ["Find where Tzvi was liberated on 28 April 1945: Dora and Nordhausen were liberated on 11 April", "לברר היכן שוחרר צבי ב־28 באפריל 1945: דורה ונורדהאוזן שוחררו ב־11 באפריל"], done: false },
 ];
 
-const SITE_VERSION = "v6";
+const SITE_VERSION = "v7";
 const VERSIONS: { v: string; date: B; pr: number; title: B; items: B[] }[] = [
+  { v: "v7", date: ["30 Dec 2026", "30 בדצמבר 2026"], pr: 7, title: ["Research notes and source materials added to the repository", "נוספו למאגר הערות המחקר וחומרי המקור"], items: [
+    ["The research notes and source materials were added to the repository.", "הערות המחקר וחומרי המקור נוספו למאגר."],
+  ] },
   { v: "v6", date: ["27 Dec 2026", "27 בדצמבר 2026"], pr: 6, title: ["Paternal Studinski and Gerber lines, and newly verified maternal updates", "קווי סטודינסקי וגרבר מצד האב, ועדכונים מאומתים מצד האם"], items: [
     ["The family tree now joins both halves: Goldblum and Guterman on the maternal side, Studinski and Gerber on the paternal side, meeting in Gidon Studinski, son of Ofer Studinski and Avivit née Goldblum.", "עץ המשפחה מחבר עכשיו את שני החצאים: גולדבלום וגוטרמן מצד האם, סטודינסקי וגרבר מצד האב, ונפגשים בגדעון סטודינסקי, בנם של עופר סטודינסקי ואביבית לבית גולדבלום."],
     ["Paternal Studinski line: Aryeh (HaKohen) and Esther Studinski, Kohanim buried in Berlin; their son Gidon Studinski, born 1929 in Germany, died 12 Jul 1978 and buried at HaDarom (Holon–Bat Yam).", "קו סטודינסקי מצד האב: אריה (הכהן) ואסתר סטודינסקי, כוהנים הקבורים בברלין; בנם גדעון סטודינסקי, יליד 1929 בגרמניה, נפטר ב־12 ביולי 1978 ונקבר בהדרום (חולון–בת ים)."],

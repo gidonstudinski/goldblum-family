@@ -8,6 +8,8 @@ Published with GitHub Pages from the `main` branch:
 
 https://gidonstudinski.github.io/goldblum-family/
 
+Research notes and source materials for continuing the work are in [`research/README.md`](research/README.md). Those files stay in the repository and are not part of the published site.
+
 ## Pages
 
 The home page links to every section. English and Hebrew each have their own URL, so a link can be shared in one language.
@@ -39,6 +41,7 @@ Hebrew pages are right to left (`dir="rtl"`, `lang="he"`). The **English / עב�
 - `src/kit.jsx`, `src/styles.css` and `src/photos.jsx` are the layout: type, colour, the document lightbox and the family-photo gallery.
 - `images/` holds the archival scans and Tzvi’s portrait, at full size.
 - `family-photos/photos.json` is the list of family photographs. It starts empty, so that section is hidden.
+- `research/` holds the research notes and source materials. Start at `research/README.md`. The site build does not copy this folder into `dist/`.
 - `npm run build` writes the finished site to `dist/`. The build makes a smaller image for the page, a thumbnail, and keeps the original for download.
 
 ## Editing the text
