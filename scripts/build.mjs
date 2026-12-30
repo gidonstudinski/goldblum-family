@@ -168,7 +168,7 @@ const checks = [
   [enHome.includes("Tzvi Hirsh (Henek) Goldblum"), "English home names Tzvi"],
   [heHome.includes("צבי הירש (הנק) גולדבלום"), "Hebrew home names Tzvi"],
   [heHome.includes('dir="rtl"') || heHome.includes("dir=rtl") || heHome.includes('lang="he"'), "Hebrew page is marked Hebrew"],
-  [enTimeline.includes("Showing 52 of 52"), "Timeline has 52 events"],
+  [enTimeline.includes("Showing 53 of 53"), "Timeline has 53 events"],
   [heDocs.includes("כרטיס פיקוח הדואר"), "Hebrew documents include the mail-control card"],
   [enHome.includes("asset:") === false, "Rendered HTML does not leave asset: paths"],
 ];
