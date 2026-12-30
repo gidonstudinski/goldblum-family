@@ -113,7 +113,7 @@ export function Page({ title, summary, children, top, hideMast }) {
         <main id="content">{children}</main>
         <footer className="colophon">
           <p>{he ? "משפחת גולדבלום. כל עובדה מובאת עם מקור ועם מידת הוודאות שלה." : "The Goldblum family. Each fact is given with its source and with how sure it is."}</p>
-          <p className="version"><a href={buildPath({ lang: he ? "he" : "en", tab: "sources", tz: "life", ra: "about", so: "versions" })}>{he ? "גרסה v5" : "Version v5"}</a></p>
+          <p className="version"><a href={buildPath({ lang: he ? "he" : "en", tab: "sources", tz: "life", ra: "about", so: "versions" })}>{he ? "גרסה v7" : "Version v7"}</a></p>
         </footer>
       </div>
     </div>
